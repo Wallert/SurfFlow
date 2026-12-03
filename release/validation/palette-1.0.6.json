@@ -1,0 +1,32 @@
+{
+  "palette": {
+    "mint": "#10b981",
+    "rose": "#f43f5e",
+    "muted": "#718096",
+    "mintButton": {
+      "background": "rgb(16, 185, 129)",
+      "text": "rgb(255, 255, 255)"
+    },
+    "clearButton": {
+      "background": "rgb(254, 205, 211)",
+      "text": "rgb(244, 63, 94)"
+    }
+  },
+  "wave": {
+    "running": true,
+    "travelPx": 4,
+    "cycleMs": 3000
+  },
+  "fonts": [
+    {
+      "family": "Fredoka",
+      "status": "loaded"
+    },
+    {
+      "family": "Nunito",
+      "status": "loaded"
+    }
+  ],
+  "reducedMotionSuppressed": true,
+  "version": "1.0.6"
+}

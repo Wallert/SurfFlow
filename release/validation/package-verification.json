@@ -1,0 +1,18 @@
+{
+  "version": "1.0.9",
+  "archive": "surfflow-1.0.9.zip",
+  "sha256": "cd90b0626a31aefde10f16fa7a8208221e9d6ca7bd698e4aa1ea6ccbb8b398c8",
+  "bytes": 296294,
+  "packagedFiles": 18,
+  "crcPassed": true,
+  "allSourceBytesMatch": true,
+  "changedRuntimeFiles": [
+    "manifest.json",
+    "options.css",
+    "options.html"
+  ],
+  "allJavaScriptUnchangedFrom": "1.0.8",
+  "permissionsAndCspUnchanged": true,
+  "popupFontsAndIconsUnchanged": true,
+  "optionsPaletteUnchanged": true
+}

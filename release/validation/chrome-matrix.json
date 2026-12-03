@@ -1,0 +1,240 @@
+{
+  "version": "1.0.7",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "checks": 82,
+  "passed": 82,
+  "evidence": [
+    "Fresh Chromium profile reproduces the system-mode scenario",
+    "Real disabled-state preflight presents confirmation instead of an error",
+    "Preflight does not create a failed diagnostic record",
+    "Real confirmation fits narrow settings",
+    "Real confirmation can be cancelled without testing",
+    "Real unsaved HTTP form successfully tests after confirmation",
+    "Confirmed form test leaves saved config, empty sites and disabled state unchanged",
+    "http: another disabled-state test asks again",
+    "http: preflight preserves the previous network result",
+    "http: confirmed unsaved diagnostic succeeded: ",
+    "http: system policy and ownership restored after confirmed test",
+    "https: another disabled-state test asks again",
+    "https: preflight preserves the previous network result",
+    "https: confirmed unsaved diagnostic succeeded: ",
+    "https: system policy and ownership restored after confirmed test",
+    "socks5: another disabled-state test asks again",
+    "socks5: preflight preserves the previous network result",
+    "socks5: confirmed unsaved diagnostic succeeded: ",
+    "socks5: system policy and ownership restored after confirmed test",
+    "socks4: another disabled-state test asks again",
+    "socks4: preflight preserves the previous network result",
+    "socks4: confirmed unsaved diagnostic succeeded: ",
+    "socks4: system policy and ownership restored after confirmed test",
+    "Failed confirmed system-mode test reports a real connection failure",
+    "System policy restored after confirmed connection failure",
+    "http: configuration saved",
+    "http: domain saved",
+    "http: PAC applied",
+    "http: actual navigation reached the proxy",
+    "http: wire handshake observed",
+    "http: diagnostic HTTPS request succeeded: ",
+    "http: diagnostic restored the saved policy",
+    "https: configuration saved",
+    "https: domain saved",
+    "https: PAC applied",
+    "https: actual navigation reached the proxy",
+    "https: wire handshake observed",
+    "https: diagnostic HTTPS request succeeded: ",
+    "https: diagnostic restored the saved policy",
+    "socks5: configuration saved",
+    "socks5: domain saved",
+    "socks5: PAC applied",
+    "socks5: actual navigation reached the proxy",
+    "socks5: wire handshake observed",
+    "socks5: diagnostic HTTPS request succeeded: ",
+    "socks5: diagnostic restored the saved policy",
+    "socks4: configuration saved",
+    "socks4: domain saved",
+    "socks4: PAC applied",
+    "socks4: actual navigation reached the proxy",
+    "socks4: wire handshake observed",
+    "socks4: diagnostic HTTPS request succeeded: ",
+    "socks4: diagnostic restored the saved policy",
+    "SOCKS5 sends the destination domain to the proxy",
+    "No protected navigation reached the direct-origin trap",
+    "http: configuration saved",
+    "http: domain saved",
+    "http: PAC applied",
+    "A broken proxy produces a navigation failure",
+    "A broken proxy cannot fall back to a direct connection",
+    "http: configuration saved",
+    "http: domain saved",
+    "http: PAC applied",
+    "Stopped worker recovers authenticated routing",
+    "Diagnostic preserves protected routes while pending",
+    "Worker interruption restores the exact saved PAC",
+    "Worker recovery clears the diagnostic lease",
+    "Authenticated route works after interrupted diagnostic recovery",
+    "Browser crash during diagnostic preserves saved protected routing after restart",
+    "Browser crash marks the unfinished test as interrupted",
+    "Incognito with explicit extension permission uses the authenticated protected route",
+    "Browser restart preserves authenticated routing",
+    "Browser restart publishes the effective active status",
+    "Disable succeeds after lifecycle tests",
+    "Disable releases the extension override",
+    "https: configuration saved",
+    "https: domain saved",
+    "https: PAC applied",
+    "An untrusted HTTPS proxy certificate is rejected",
+    "An untrusted proxy certificate cannot cause DIRECT fallback",
+    "Override can be released after TLS rejection",
+    "No extension worker console errors"
+  ],
+  "connections": [
+    {
+      "route": "http",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "https",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "socks5",
+      "host": "cloudflare.com",
+      "port": 443
+    },
+    {
+      "route": "socks4",
+      "host": "127.0.0.1",
+      "port": 443
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "https",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "https",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "https",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "socks5",
+      "host": "protected.test",
+      "port": 56066
+    },
+    {
+      "route": "socks5",
+      "host": "protected.test",
+      "port": 56066
+    },
+    {
+      "route": "socks5",
+      "host": "cloudflare.com",
+      "port": 443
+    },
+    {
+      "route": "socks4",
+      "host": "127.0.0.1",
+      "port": 56066
+    },
+    {
+      "route": "socks4",
+      "host": "127.0.0.1",
+      "port": 56066
+    },
+    {
+      "route": "socks4",
+      "host": "127.0.0.1",
+      "port": 443
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "https",
+      "host": "cloudflare.com",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    },
+    {
+      "route": "http",
+      "host": "protected.test",
+      "authenticated": true
+    }
+  ],
+  "errors": [],
+  "tls": "Ephemeral self-signed fixture trusted only by its SPKI in this isolated browser",
+  "tor": "Not tested; fixtures exercise SOCKS protocol only"
+}

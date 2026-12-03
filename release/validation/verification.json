@@ -1,0 +1,73 @@
+{
+  "preparedAt": "2026-10-05T16:46:14.805089+00:00",
+  "version": "1.0.9",
+  "status": "release candidate prepared; not published",
+  "archiveSha256": "cd90b0626a31aefde10f16fa7a8208221e9d6ca7bd698e4aa1ea6ccbb8b398c8",
+  "checks": {
+    "unitAndStatic": 66,
+    "modeledApiUI": 104,
+    "extractedZIPRealExtension": 16,
+    "realLayoutViewports": [
+      375,
+      700,
+      1033
+    ]
+  },
+  "protocolBaseline": {
+    "version": "1.0.7",
+    "Chrome": 82,
+    "Edge": 81,
+    "applyNowAndDiagnosticSourceUnchanged": true,
+    "repeatedForCurrentUpdate": false
+  },
+  "toolbar": {
+    "default": "count",
+    "alternative": "status: mint dot on static wave icon; no text badge",
+    "countLimit": "999+ with full count in accessible tooltip",
+    "errorPriority": "rose ! in both modes",
+    "choicePersistsAfterRestart": true,
+    "choiceDoesNotChangeProxyPolicy": true,
+    "iconScales": [
+      16,
+      24,
+      32,
+      48
+    ]
+  },
+  "permissionsUnchanged": true,
+  "palette": "Original mint/rose colors retained; popup unchanged",
+  "contrast": "Original legacy accent pairs remain at explicit user request; no blanket AA contrast claim",
+  "fonts": "Bundled Fredoka/Nunito and licenses unchanged; both loaded under real extension CSP",
+  "wave": {
+    "travelPx": 4,
+    "cycleMs": 3000,
+    "reducedMotionSuppressed": true
+  },
+  "ci": "npm run release passed locally; hosted GitHub workflow not run",
+  "remaining": [
+    "Actual user external proxy/Tor acceptance",
+    "Multi-day ordinary use",
+    "Publisher/contact/public privacy-policy URL and store submission"
+  ],
+  "toolbarBaseline": {
+    "version": "1.0.8",
+    "Chrome": 22,
+    "Edge": 21,
+    "extractedZIPChrome": 21,
+    "repeatedForSpacingUpdate": false
+  },
+  "cspUnchangedFrom": "1.0.8",
+  "allRuntimeJavaScriptUnchangedFrom": "1.0.8",
+  "spacing": {
+    "desktopOuterPaddingPx": 32,
+    "desktopCardPaddingPx": 24,
+    "formRowBottomMarginPx": 16,
+    "authenticationLastRowBottomMarginPx": 0,
+    "desktopCardHeightBeforePx": 604,
+    "desktopCardHeightAfterPx": 522,
+    "desktopSaveAndClearVisible": true,
+    "desktopInputHeightPx": 47,
+    "desktopButtonHeightPx": 46,
+    "horizontalOverflowAt3757001033": false
+  }
+}

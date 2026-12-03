@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Налаштування SurfFlow</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="options-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img class="logo-image" src="icons/icon128.png" alt="SurfFlow Logo">
+        <div class="logo-text">
+          <h1>Surf<span>Flow</span></h1>
+          <span class="version" data-i18n="sidebar-subtitle">Панель Конфігурації</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <a href="#proxy" class="nav-item active" id="tab-link-proxy" aria-current="page">
+          <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--clay-sidebar-bg)"/><circle cx="15" cy="17" r="3" fill="var(--clay-sidebar-bg)"/></svg></span> <span data-i18n="nav-proxy">Проксі-сервери</span>
+        </a>
+        <a href="#sites" class="nav-item" id="tab-link-sites">
+          <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span> <span data-i18n="nav-sites">Список сайтів</span>
+        </a>
+        <a href="#help" class="nav-item" id="tab-link-help">
+          <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2l-1.5 1v2m0 3h.01"/></svg></span> <span data-i18n="nav-help">Довідка & Tor</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button class="lang-btn" id="lang-toggle-options" title="Change language" aria-label="Змінити мову / Change language">UA / EN</button>
+        <p>SurfFlow 1.0.12</p>
+        <p class="copyright" data-i18n="copyright">© 2026 Всі права захищено</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      <button type="button" id="retry-settings" class="btn-secondary" data-i18n="retry-settings" hidden>Повторити завантаження налаштувань</button>
+      
+      <!-- СЕКЦІЯ 1: НАЛАШТУВАННЯ ПРОКСІ -->
+      <section class="content-section" id="section-proxy">
+        <div class="section-title">
+          <h2 data-i18n="nav-proxy">Проксі-сервери</h2>
+        </div>
+
+        <div class="proxy-workspace" id="proxy-workspace">
+          <section class="clay-card proxy-list-card" id="proxy-list-card" aria-labelledby="proxy-list-title">
+            <div class="proxy-panel-heading">
+              <h3 id="proxy-list-title" data-i18n="proxy-list-title">Збережені проксі</h3>
+              <button type="button" class="clay-btn btn-dark" id="btn-new-proxy" data-i18n="btn-new-proxy">Додати проксі</button>
+            </div>
+            <p class="field-note" id="proxy-list-empty" data-i18n="proxy-list-empty" hidden>Додайте перший проксі, щоб спрямувати через нього вибрані сайти.</p>
+            <ul id="proxy-profile-list" class="proxy-profile-list"></ul>
+            <template id="proxy-profile-template">
+              <li class="proxy-profile-item">
+                <div class="proxy-profile-row">
+                  <div class="proxy-profile-summary">
+                    <span class="proxy-profile-details">
+                      <span class="proxy-profile-name"></span>
+                      <span class="proxy-profile-endpoint-line">
+                        <span class="proxy-profile-endpoint"></span>
+                        <span class="proxy-profile-result" aria-hidden="true" hidden></span>
+                      </span>
+                    </span>
+                    <span class="proxy-profile-active"></span>
+                  </div>
+                  <div class="proxy-profile-actions">
+                    <button type="button" class="proxy-profile-action" data-proxy-action="activate" hidden>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                      <span></span>
+                    </button>
+                    <button type="button" class="proxy-profile-action proxy-profile-button" data-proxy-action="edit">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>
+                      <span></span>
+                    </button>
+                    <button type="button" class="proxy-profile-action" data-proxy-action="test">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+                      <span></span>
+                    </button>
+                    <button type="button" class="proxy-profile-action" data-proxy-action="delete">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+                      <span></span>
+                    </button>
+                  </div>
+                </div>
+                <span class="proxy-profile-result-detail" role="status"></span>
+              </li>
+            </template>
+            <template id="credential-hint-button-template">
+              <button type="button" class="result-hint-button" data-proxy-action="info" aria-expanded="false">
+                <span></span>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.25"/>
+                  <circle cx="7" cy="4.5" r=".85" fill="currentColor"/>
+                  <path d="M7 7v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </template>
+          </section>
+
+          <section class="clay-card proxy-editor" id="proxy-editor" aria-labelledby="proxy-editor-title" hidden>
+            <div class="proxy-panel-heading">
+              <h3 id="proxy-editor-title" tabindex="-1">Новий проксі</h3>
+              <button type="button" class="btn-secondary" id="btn-close-proxy" data-i18n="btn-close-proxy">Закрити</button>
+            </div>
+            <form id="proxy-form" novalidate>
+              <div class="form-row grid-2">
+                <div class="form-group">
+                  <label for="proxy-name" data-i18n="label-proxy-name">Коротка назва (необов’язково)</label>
+                  <input type="text" id="proxy-name" maxlength="40">
+                </div>
+                <div class="form-group">
+                  <label for="proxy-type" data-i18n="label-type">Тип проксі</label>
+                  <select id="proxy-type" name="type">
+                    <option value="socks5">SOCKS5</option>
+                    <option value="socks4">SOCKS4</option>
+                    <option value="http">HTTP</option>
+                    <option value="https">HTTPS</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row proxy-connection-fields">
+                <div class="form-group">
+                  <label for="proxy-host" data-i18n="label-host">Адреса сервера (IP або Хост)</label>
+                  <div class="proxy-address-entry">
+                    <input type="text" id="proxy-host" name="host" placeholder="Наприклад: 127.0.0.1 або vps.server" data-i18n-placeholder="host-placeholder" required>
+                    <button type="button" class="btn-secondary" id="btn-paste-proxy" data-i18n="btn-paste-proxy">Вставити проксі</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="proxy-port" data-i18n="label-port">Порт підключення</label>
+                  <input type="number" id="proxy-port" name="port" placeholder="9150 (Tor) або 1080" data-i18n-placeholder="port-placeholder" min="1" max="65535" required>
+                </div>
+              </div>
+
+              <p class="field-note auth-note" id="auth-note" data-i18n="auth-unavailable" hidden>Авторизація доступна лише для HTTP/HTTPS. SOCKS працює без логіна й пароля.</p>
+              <div class="accordion" id="auth-accordion">
+                <button type="button" class="accordion-header" aria-expanded="false" aria-controls="auth-accordion-content">
+                  <span data-i18n="auth-title">Авторизація HTTP/HTTPS (необов'язково)</span>
+                  <span class="arrow">▼</span>
+                </button>
+                <div class="accordion-content" id="auth-accordion-content" aria-hidden="true" inert>
+                  <div class="form-row grid-2">
+                    <div class="form-group">
+                      <label for="proxy-username" data-i18n="label-user">Користувач</label>
+                      <input type="text" id="proxy-username" name="username" placeholder="Введіть логін" data-i18n-placeholder="user-placeholder">
+                    </div>
+                    <div class="form-group">
+                      <label for="proxy-password" data-i18n="label-pass">Пароль</label>
+                      <div class="password-input-wrapper">
+                        <input type="password" id="proxy-password" name="password" placeholder="Введіть пароль" data-i18n-placeholder="pass-placeholder">
+                        <button type="button" class="btn-toggle-password" id="btn-toggle-password" title="Показати/Приховати пароль" aria-label="Показати або приховати пароль">
+                          <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                          </svg>
+                          <svg class="eye-icon eye-closed" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="clay-btn btn-dark" id="btn-save-proxy">Додати проксі</button>
+                <button type="button" class="btn-secondary" id="btn-test-connection" data-i18n="btn-test">Тестувати з’єднання</button>
+                <button type="button" class="btn-secondary" id="btn-activate-proxy" data-i18n="btn-activate-proxy" hidden>Зробити активним</button>
+              </div>
+
+              <p class="field-note proxy-activate-note" id="proxy-activate-note" data-i18n="proxy-activate-note" hidden>Збережіть зміни, щоб зробити цей проксі активним.</p>
+            </form>
+            <p class="last-test" id="last-test" role="status" hidden></p>
+          </section>
+        </div>
+        <div class="feedback-slot proxy-feedback" id="feedback-proxy"></div>
+        <dialog class="clay-card proxy-delete-dialog" id="proxy-delete-dialog" aria-labelledby="proxy-delete-title" aria-describedby="proxy-delete-target proxy-delete-note">
+          <form method="dialog">
+            <h3 id="proxy-delete-title" data-i18n="proxy-delete-title">Видалити проксі?</h3>
+            <p id="proxy-delete-target"></p>
+            <p id="proxy-delete-note"></p>
+            <div class="proxy-delete-actions">
+              <button type="submit" class="btn-secondary" id="btn-cancel-delete-proxy" value="cancel" data-i18n="delete-cancel" autofocus>Скасувати</button>
+              <button type="submit" class="clay-btn proxy-delete-confirm" id="btn-confirm-delete-proxy" value="delete">Видалити</button>
+            </div>
+          </form>
+        </dialog>
+
+        <div class="clay-card toolbar-card">
+          <fieldset id="badge-display-options">
+            <legend data-i18n="badge-title">Значок у браузері</legend>
+            <p class="field-note" data-i18n="badge-note">Оберіть позначку на панелі браузера. Зміни зберігаються одразу.</p>
+            <div class="badge-choices">
+              <label class="badge-choice">
+                <input type="radio" name="badge-display" value="count" id="badge-display-count" checked>
+                <span class="toolbar-preview" aria-hidden="true"><img src="icons/icon16.png" alt=""><span class="toolbar-count" id="badge-count-preview">0</span></span>
+                <span class="badge-choice-copy"><strong data-i18n="badge-count">Кількість сайтів</strong><span data-i18n="badge-count-note">Число доменів у списку</span></span>
+              </label>
+              <label class="badge-choice">
+                <input type="radio" name="badge-display" value="status" id="badge-display-status">
+                <span class="toolbar-preview" aria-hidden="true"><img src="icons/icon16.png" alt=""><span class="toolbar-dot"></span></span>
+                <span class="badge-choice-copy"><strong data-i18n="badge-status">Лише стан</strong><span data-i18n="badge-status-note">М'ятна крапка, коли маршрути активні</span></span>
+              </label>
+            </div>
+            <p class="badge-feedback field-note" id="badge-feedback" role="status" aria-live="polite" hidden></p>
+          </fieldset>
+        </div>
+
+      </section>
+
+      <!-- СЕКЦІЯ 2: КЕРУВАННЯ САЙТАМИ -->
+      <section class="content-section" id="section-sites" hidden>
+        <div class="section-title">
+          <h2 data-i18n="sites-title">Масове керування списком сайтів</h2>
+          <p data-i18n="sites-desc">Вставте список доменів (по одному на рядок, без http:// та www.).</p>
+        </div>
+
+        <div class="clay-card">
+          <div class="form-group">
+            <label for="sites-textarea" data-i18n="label-sites-list">Домени для маршрутизації через проксі</label>
+            <textarea id="sites-textarea" rows="12" placeholder="reddit.com&#10;instagram.com&#10;x.com" data-i18n-placeholder="sites-placeholder"></textarea>
+          </div>
+          
+          <div class="sites-actions">
+            <button class="clay-btn btn-mint" id="btn-save-sites" data-i18n="btn-save-sites">Оновити список</button>
+            <button class="clay-btn btn-dark" id="btn-export-sites" data-i18n="btn-export-sites">Експорт (.txt)</button>
+            <span id="sites-status" class="save-status-msg"></span>
+          </div>
+          <div class="feedback-slot" id="feedback-sites"></div>
+        </div>
+        <div class="clay-card backup-card">
+          <h3 data-i18n="backup-title">Резервна копія</h3>
+          <p class="field-note" data-i18n="backup-note">Копія містить збережені проксі й домени. Їхні логіни та паролі залишаються в браузері.</p>
+          <div class="sites-actions">
+            <button type="button" class="footer-btn" id="btn-export-backup" data-i18n="backup-export">Експорт (.json)</button>
+            <button type="button" class="footer-btn" id="btn-import-backup" data-i18n="backup-import">Імпорт (.json)</button>
+            <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          </div>
+          <div id="backup-preview" hidden>
+            <p class="field-note" id="backup-summary"></p>
+            <p class="field-note" data-i18n="backup-warning">Застосування замінить збережені проксі й список сайтів та вимкне SurfFlow. За потреби введіть логіни й паролі знову.</p>
+            <div class="sites-actions">
+              <button type="button" class="clay-btn btn-dark" id="btn-apply-backup" data-i18n="backup-apply">Застосувати копію</button>
+              <button type="button" class="footer-btn" id="btn-cancel-backup" data-i18n="backup-cancel">Скасувати</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- СЕКЦІЯ 3: ДОВІДКА ТА TOR -->
+      <section class="content-section" id="section-help" hidden>
+        <div class="section-title">
+          <h2 data-i18n="help-title">Довідка та налаштування Tor</h2>
+          <p data-i18n="help-desc">Tor, HTTP/HTTPS-проксі та SSH-тунель: що потрібно для підключення.</p>
+        </div>
+
+        <div class="clay-card help-card">
+          <h3 data-i18n="help-tor-title">🚀 Як використовувати безкоштовний Tor як проксі?</h3>
+          <ol class="help-steps">
+            <li data-i18n="help-tor-step1">Завантажте та запустіть <strong>Tor Browser</strong> (можна згорнути, він має працювати у фоні).</li>
+            <li data-i18n="help-tor-step2">Tor автоматично створює локальний SOCKS5-проксі на вашому комп'ютері.</li>
+            <li><span data-i18n="help-tor-step3-head">Введіть такі налаштування в першій вкладці SurfFlow:</span>
+              <ul>
+                <li><strong><span data-i18n="help-tor-step3-type">Тип проксі</span>:</strong> SOCKS5</li>
+                <li><strong><span data-i18n="help-tor-step3-host">Адреса</span>:</strong> 127.0.0.1</li>
+                <li><strong><span data-i18n="help-tor-step3-port">Порт</span>:</strong> 9150</li>
+              </ul>
+            </li>
+            <li data-i18n="help-tor-step4">Збережіть налаштування, додайте потрібні домени та увімкніть SurfFlow у спливаючому вікні. Tor Browser має залишатися запущеним.</li>
+          </ol>
+        </div>
+
+        <div class="clay-card help-card">
+          <h3 data-i18n="help-comm-title">🔑 Використання комерційних проксі-сервісів (Найпростіший спосіб)</h3>
+          <p data-i18n="help-comm-desc">Використайте параметри свого постачальника. Підтримка авторизації залежить від протоколу.</p>
+          <ol class="help-steps help-spaced">
+            <li data-i18n="help-comm-step1">Для логіна та пароля використовуйте <strong>HTTP або HTTPS</strong>. Chrome не підтримує авторизацію SOCKS4/SOCKS5.</li>
+            <li data-i18n="help-comm-step2">Сервіс надасть вам IP-адресу (хост), порт підключення, а також логін та пароль для авторизації.</li>
+            <li data-i18n="help-comm-step3">Введіть адресу та порт на вкладці <strong>Проксі-сервери</strong>.</li>
+            <li data-i18n="help-comm-step4">Для HTTP/HTTPS заповніть блок <strong>Авторизація</strong> та збережіть налаштування. Паролі зберігаються локально у профілі браузера.</li>
+          </ol>
+        </div>
+
+        <div class="clay-card help-card">
+          <h3 data-i18n="help-vps-title">🛡️ Використання власного VPS-сервера</h3>
+          <p data-i18n="help-vps-desc">Відкрийте PowerShell і запустіть SSH-тунель. Залишайте це вікно відкритим, поки потрібне підключення:</p>
+          <pre><code>ssh -D 127.0.0.1:1080 -N user@ip_your_vps</code></pre>
+          <p class="help-spaced"><span data-i18n="help-vps-step">В налаштуваннях SurfFlow вкажіть: тип</span> <strong>SOCKS5</strong>, <span data-i18n="help-vps-port">порт</span>: <strong>1080</strong>, <span data-i18n="help-vps-host">хост</span>: <strong>127.0.0.1</strong>.</p>
+        </div>
+        <div class="feedback-slot" id="feedback-help"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <div class="status-alert-box" id="global-status-alert" role="status" aria-live="polite" hidden>
+    <svg class="alert-icon alert-error" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3v1"/></svg>
+    <svg class="alert-icon alert-success" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+    <span class="alert-msg" id="options-alert-message"></span>
+    <button type="button" class="alert-dismiss" id="dismiss-options-alert" aria-label="Закрити повідомлення">×</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

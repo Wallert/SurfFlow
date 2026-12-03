@@ -1,0 +1,21 @@
+{
+  "version": "1.0.5",
+  "errors": [],
+  "fonts": [
+    {
+      "family": "Fredoka",
+      "status": "loaded"
+    },
+    {
+      "family": "Nunito",
+      "status": "loaded"
+    }
+  ],
+  "normalMotion": {
+    "running": true,
+    "travel": 4
+  },
+  "reducedMotion": "suppressed",
+  "screenshots": 5,
+  "horizontalOverflow": false
+}

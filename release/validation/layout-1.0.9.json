@@ -1,0 +1,243 @@
+{
+  "version": "1.0.9",
+  "before": {
+    "phase": "before",
+    "version": "1.0.8",
+    "captures": [
+      {
+        "width": 1033,
+        "mainPadding": "48px",
+        "cardPadding": "32px",
+        "cardHeight": 604,
+        "authHeight": 186,
+        "saveBottom": 743,
+        "panelBottom": 697,
+        "saveAndClearVisible": false,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 46
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      },
+      {
+        "width": 700,
+        "mainPadding": "32px 28px",
+        "cardPadding": "24px",
+        "cardHeight": 688.5,
+        "authHeight": 186,
+        "saveBottom": 808.5,
+        "panelBottom": 729,
+        "saveAndClearVisible": false,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 66
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      },
+      {
+        "width": 375,
+        "mainPadding": "24px 16px",
+        "cardPadding": "24px",
+        "cardHeight": 983,
+        "authHeight": 297,
+        "saveBottom": 1264,
+        "panelBottom": 1720.390625,
+        "saveAndClearVisible": false,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 46
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "after": {
+    "phase": "after",
+    "version": "1.0.9",
+    "captures": [
+      {
+        "width": 1033,
+        "mainPadding": "32px",
+        "cardPadding": "24px",
+        "cardHeight": 522,
+        "authHeight": 154,
+        "saveBottom": 645,
+        "panelBottom": 697,
+        "saveAndClearVisible": true,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 46
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      },
+      {
+        "width": 700,
+        "mainPadding": "24px",
+        "cardPadding": "24px",
+        "cardHeight": 622.5,
+        "authHeight": 154,
+        "saveBottom": 726.5,
+        "panelBottom": 729,
+        "saveAndClearVisible": false,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 66
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      },
+      {
+        "width": 375,
+        "mainPadding": "20px 16px",
+        "cardPadding": "20px",
+        "cardHeight": 897,
+        "authHeight": 261,
+        "saveBottom": 1170,
+        "panelBottom": 1598.390625,
+        "saveAndClearVisible": false,
+        "horizontalOverflow": false,
+        "heights": [
+          {
+            "selector": "#proxy-host",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-port",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-username",
+            "height": 47
+          },
+          {
+            "selector": "#proxy-password",
+            "height": 47
+          },
+          {
+            "selector": "#btn-test-connection",
+            "height": 46
+          },
+          {
+            "selector": "#btn-save-proxy",
+            "height": 46
+          }
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "desktopCardHeightReductionPx": 82,
+  "desktopSaveAndClearVisible": true,
+  "horizontalOverflowAt3757001033": false,
+  "visualReview": "desktop, intermediate, narrow, long confirmation and field-error states reviewed together"
+}

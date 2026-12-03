@@ -1,0 +1,19 @@
+{
+  "version": "1.0.5",
+  "popup": {
+    "running": true,
+    "travel": 4,
+    "duration": 3000,
+    "fonts": [
+      {
+        "family": "Fredoka",
+        "status": "loaded"
+      },
+      {
+        "family": "Nunito",
+        "status": "loaded"
+      }
+    ]
+  },
+  "reducedMotionSuppressed": true
+}

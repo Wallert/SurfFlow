@@ -1,0 +1,72 @@
+{
+  "version": "1.0.8",
+  "checks": 22,
+  "passed": 22,
+  "errors": [],
+  "evidence": [
+    "Fresh disabled extension has no active marker",
+    "Seventeen rules saved",
+    "Saved routing enabled",
+    "Counter shows the actual rule total",
+    "Counter uses the original mint palette",
+    "Accessible toolbar title includes the full count",
+    "Status mode removes the text badge",
+    "Changing presentation leaves effective proxy policy unchanged",
+    "Status icon provides four device scales",
+    "Actual canvas icons contain a mint status dot",
+    "Real badge preferences fit narrow settings",
+    "Choice persists after browser restart",
+    "Restart restores status mode without ON",
+    "Toolbar title follows the chosen language",
+    "Counter mode can be restored from the real settings page",
+    "Counter follows a new rule",
+    "Counter follows deletion",
+    "Loss of actual proxy control takes precedence over the counter",
+    "Error remains visible in status-only mode",
+    "Error uses the original rose color",
+    "Disabling removes the error badge and active indicator",
+    "No extension/CSP errors in the checked toolbar scenarios"
+  ],
+  "actualIconScales": {
+    "16": {
+      "width": 16,
+      "height": 16,
+      "pixel": [
+        16,
+        185,
+        129,
+        255
+      ]
+    },
+    "24": {
+      "width": 24,
+      "height": 24,
+      "pixel": [
+        16,
+        185,
+        129,
+        255
+      ]
+    },
+    "32": {
+      "width": 32,
+      "height": 32,
+      "pixel": [
+        16,
+        185,
+        129,
+        255
+      ]
+    },
+    "48": {
+      "width": 48,
+      "height": 48,
+      "pixel": [
+        16,
+        185,
+        129,
+        255
+      ]
+    }
+  }
+}
