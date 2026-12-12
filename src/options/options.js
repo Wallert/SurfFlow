@@ -19,7 +19,6 @@
 
   // Elements - Proxy Form
   const proxyForm = document.getElementById("proxy-form");
-  const proxyWorkspace = document.getElementById("proxy-workspace");
   const proxyList = document.getElementById("proxy-profile-list");
   const proxyListEmpty = document.getElementById("proxy-list-empty");
   const proxyProfileTemplate = document.getElementById("proxy-profile-template");
@@ -60,6 +59,7 @@
   let currentLanguage = "uk"; // Default language
 
   const Core = SurfFlowCore;
+  const renderTheme = setupThemeButton(showError);
   let proxyDirty = false, proxyBusy = false;
   let storedProxySettings = {}, proxySettings = {}, proxySelection;
   let pendingDeleteId, savedProxyDraft, baseProxyProfile, activeTest, editorTest;
@@ -71,6 +71,7 @@
   function applyLanguage(lang) {
     currentLanguage = Object.hasOwn(TRANSLATIONS, lang) ? lang : "uk";
     document.documentElement.lang = currentLanguage;
+    renderTheme(document.documentElement.dataset.theme);
     const t = TRANSLATIONS[currentLanguage];
     document.querySelectorAll("[data-i18n]").forEach(element => {
       const key = element.dataset.i18n;
@@ -382,7 +383,6 @@
     const editorOpen = proxySelection !== undefined;
     const creating = proxySelection === null;
     const selected = proxyProfiles.some(profile => profile.id === proxySelection);
-    proxyWorkspace.classList.toggle("has-editor", editorOpen);
     proxyListEmpty.hidden = proxyBusy || proxyProfiles.length > 0 || editorOpen;
     proxyEditor.hidden = !editorOpen;
     proxyEditorTitle.textContent = t[creating ? "profile-new" : "profile-edit-title"];
@@ -452,7 +452,11 @@
       deleteDialog.returnValue = "";
       renderDeleteConfirmation();
       deleteDialog.showModal();
-    } else if (changeProxyEditor(profileId)) proxyEditorTitle.focus();
+    } else if (profileId === proxySelection || changeProxyEditor(profileId)) {
+      // The selected row can be many screens below the editor.
+      proxyEditor.scrollIntoView({ block: "nearest" });
+      proxyEditorTitle.focus();
+    }
   });
   btnNewProxy.addEventListener("click", () => {
     if (changeProxyEditor(null)) inputHost.focus();
@@ -718,7 +722,8 @@
     retrySettings.disabled = true;
     for (const radio of badgeChoices) radio.disabled = true;
     try {
-      const data = await chrome.storage.local.get([...Core.PROXY_PROFILE_KEYS, "proxySites", "language", "badgeDisplay"]);
+      const data = await chrome.storage.local.get([...Core.PROXY_PROFILE_KEYS, "proxySites", "language", "badgeDisplay", "theme"]);
+      renderTheme(data.theme);
       fillBadgeDisplay(data.badgeDisplay); renderBadgeCount(data.proxySites);
       updateProxySettings(data);
       selectProxy(undefined);

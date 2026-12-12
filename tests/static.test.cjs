@@ -33,13 +33,17 @@ test('Main text and dark actions meet text contrast requirements', () => {
     return color.match(/\w\w/g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
   }
   function contrast(a, b) { const values = [luminance(a), luminance(b)].sort((x, y) => y - x); return (values[0] + .05) / (values[1] + .05); }
-  for (const file of ['src/popup/popup.css', 'src/options/options.css']) {
+  for (const file of ['src/popup/popup.css', 'src/options/options.css', 'src/shared/theme.css']) {
     const css = fs.readFileSync(path.join(root, file), 'utf8');
     const token = name => css.match(new RegExp('--' + name + ': #([a-f0-9]{6})'))[1];
     // The user explicitly restored the original mint/rose palette and white
     // action labels. Those legacy accent pairs are not an AA contrast claim.
     assert.ok(contrast(token('clay-text'), token('clay-bg')) >= 4.5);
     assert.ok(contrast(token('btn-dark-bg'), 'ffffff') >= 4.5);
+    if (file === 'src/shared/theme.css') {
+      assert.ok(contrast(token('clay-text-muted'), token('clay-card-bg')) >= 4.5);
+      assert.ok(contrast(token('ink'), token('mint-primary')) >= 4.5);
+    }
     assert.ok(!css.includes('var(--text-primary)'));
   }
 });

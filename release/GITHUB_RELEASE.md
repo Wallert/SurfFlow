@@ -6,4 +6,8 @@ To update, extract the new version into the same folder and select that folder a
 
 SurfFlow routes selected sites through your HTTP, HTTPS, SOCKS4 or SOCKS5 proxy. Supply your own server. HTTP and HTTPS proxies support optional credentials. The popup and settings support English and Ukrainian.
 
+Use the moon or sun button next to the language selector to switch between light and dark themes. The popup and settings share your choice.
+
+SurfFlow code is distributed under the [MIT License](../LICENSE). The bundled fonts and Public Suffix List retain their own licenses.
+
 See the [README](../README.md) for setup and the [privacy notice](PRIVACY.md) for data handling.

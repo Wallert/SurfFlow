@@ -6,6 +6,7 @@
   <title>SurfFlow</title>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="src/popup/popup.css">
+  <link rel="stylesheet" href="src/shared/theme.css">
 </head>
 <body>
   <div class="clay-container">
@@ -19,6 +20,10 @@
       
       <!-- Header Controls -->
       <div class="header-right">
+        <button class="lang-btn" id="theme-toggle" type="button" aria-label="Увімкнути темну тему">
+          <svg class="moon-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+          <svg class="sun-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
         <button class="lang-btn" id="lang-toggle" title="Змінити мову / Change language" aria-label="Змінити мову / Change language">UA</button>
         <div class="switch-container">
           <label class="clay-toggle">
@@ -135,6 +140,7 @@
   
   <script src="src/shared/common.js"></script>
   <script src="src/popup/strings.js"></script>
+  <script src="src/shared/theme.js"></script>
   <script src="src/popup/popup.js"></script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-12",
+  "version": "1.1.0",
+  "archive": "surfflow-1.1.0.zip",
+  "sha256": "a069580c32bb992682d27f4c9fb885a20bcd6e178e73a64e39562203dda95281",
+  "package": {
+    "verifiedFiles": 30,
+    "reproducible": true
+  },
+  "local": {
+    "node": "24.24.0",
+    "passed": 94,
+    "failed": 0
+  },
+  "browsers": [
+    {
+      "browser": "Chrome 158.0.8127.109",
+      "sourceUIWithMockAPI": 185,
+      "unpackedZip": {
+        "extension": 29,
+        "toolbar": 23,
+        "proxyMatrix": 82
+      },
+      "passed": 319,
+      "failed": 0,
+      "upgrade": {
+        "from": "1.0.18",
+        "profiles": 2,
+        "sites": 2,
+        "extensionIdPreserved": true,
+        "activeProfilePreserved": true,
+        "routing": "active"
+      }
+    },
+    {
+      "browser": "Edge 159.0.4402.55",
+      "sourceUIWithMockAPI": 185,
+      "unpackedZip": {
+        "extension": 29,
+        "toolbar": 23,
+        "proxyMatrix": 82
+      },
+      "passed": 319,
+      "failed": 0,
+      "upgrade": {
+        "from": "1.0.18",
+        "profiles": 2,
+        "sites": 2,
+        "extensionIdPreserved": true,
+        "activeProfilePreserved": true,
+        "routing": "active"
+      }
+    }
+  ],
+  "scope": "Temporary browser profiles and local proxy fixtures. No external proxy provider or Tor network tested."
+}

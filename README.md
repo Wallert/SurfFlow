@@ -1,46 +1,67 @@
-# SurfFlow — проксі для окремих сайтів у Chrome та Edge
+# SurfFlow — Per-site proxy routing
 
-[![Перевірка збірки](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml)
-[![Версія 1.0.18](https://img.shields.io/badge/версія-1.0.18-007ec6)](docs/CHANGELOG.md)
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-7453c5)](manifest.json)
+[![Build status](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-007ec6)](docs/CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-805ad5)](LICENSE)
 
-Додайте `example.com` до списку, і SurfFlow відкриватиме цей сайт та його піддомени через ваш проксі. Решта сайтів відкриватиметься напряму.
+Choose which sites use your proxy. Add `example.com` once to cover the domain and all its subdomains. Other sites connect directly.
 
-[![Завантажити ZIP](https://img.shields.io/badge/Завантажити_ZIP-087f68?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) &nbsp; **[Як встановити](#install)** · [Посібник користувача](docs/USER_GUIDE.md)
+[![Download ZIP](https://img.shields.io/badge/Download_ZIP-087f68?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) &nbsp; **[Installation guide](#install)** · [Privacy](release/PRIVACY.md)
 
-![Налаштування SurfFlow з трьома профілями проксі та вибором індикатора на панелі браузера](docs/images/surfflow.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/proxies-dark.png">
+  <img src="docs/images/proxies-light.png" alt="SurfFlow settings showing three saved proxy profiles, the active server and two toolbar indicators.">
+</picture>
 
-## ✨ Можливості
+## ✨ Features
 
-- Додавайте поточний сайт одним натисканням або вставляйте цілий список доменів.
-- Перемикайте збережені проксі прямо з панелі браузера.
-- Перевіряйте з’єднання ще до збереження сервера. Якщо доступні дані про країну виходу, SurfFlow покаже її.
-- Вибирайте, що показувати на значку розширення — кількість доменів або стан маршрутизації.
-- Переносьте профілі й список сайтів між браузерами за допомогою JSON-файлу.
+- Add the current site from the popup or paste a list of domains into **Site List**.
+- Save multiple proxy profiles and switch the active server from the toolbar.
+- Test a connection before saving it and see the exit country when available.
+- Show a domain count or a status dot on the toolbar icon.
+- Switch between [light](docs/images/proxies-light.png) and [dark](docs/images/proxies-dark.png) themes with the moon or sun button. Both the popup and settings remember your choice.
+- Use SurfFlow in English or Ukrainian.
 
 <a id="install"></a>
-## 🚀 Швидкий старт
+## 🚀 Getting started
 
-Вам знадобиться власний проксі **HTTP, HTTPS, SOCKS4 або SOCKS5**. SurfFlow не надає серверів.
+SurfFlow works in Chrome and Edge. Bring your own **HTTP, HTTPS, SOCKS4 or SOCKS5** proxy. HTTP and HTTPS profiles support a username and password.
 
-1. [Завантажте ZIP](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) і розпакуйте його в постійну папку.
-2. Відкрийте `chrome://extensions` або `edge://extensions` та увімкніть **Режим розробника**.
-3. Натисніть **Завантажити розпаковане** й виберіть папку, у якій лежить `manifest.json`.
-4. У налаштуваннях SurfFlow відкрийте **Проксі-сервери → Додати проксі**. Введіть тип, адресу й порт. Збережіть профіль і переконайтеся, що біля нього є позначка **Активний**.
-5. Відкрийте потрібний сайт, натисніть значок SurfFlow, виберіть **Додати сайт до списку** й увімкніть розширення.
+1. [Download the ZIP](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) and extract it to a folder you plan to keep.
+2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Open SurfFlow settings. If the interface is in Ukrainian, click **UA** to switch to English.
+5. Choose **Proxy Servers → Add Proxy**, enter your server details and save. Click **Make Active** if another profile is selected.
+6. Visit a site, open the SurfFlow popup, click **Add site to the list** and turn SurfFlow on.
 
-> **Підказка.** Початково **Авто-визначення** ввімкнене. Після деяких помилок завантаження SurfFlow може додати домен до списку й повторити запит через проксі. Щоб список змінювався лише вручну, вимкніть цю опцію у вікні розширення.
+> [!TIP]
+> **Auto-Detect** is on by default. After certain connection failures, such as a DNS error or timeout, SurfFlow can add the domain to your saved list and retry through the proxy. Turn it off in the popup if you prefer to choose every site yourself.
 
-## 💾 Дані й резервні копії
+<details>
+<summary>Preview the proxy editor in dark mode</summary>
 
-У розділі **Список сайтів** натисніть **Експорт (.json)**. Щоб відновити профілі й домени, виберіть **Імпорт (.json)** та перевірте попередній перегляд. Логіни й паролі до файлу не потрапляють.
+![The Add Proxy form above the full-width list of saved profiles.](docs/images/new-proxy-dark.png)
 
-Після відновлення SurfFlow буде вимкнено. За потреби знову введіть дані авторизації, перевірте активний профіль і ввімкніть розширення.
+</details>
 
-## 🛠️ Технології
+## 💾 Backups and privacy
 
-HTML · CSS · JavaScript · Manifest V3 · [Локальні шрифти](fonts/README.md)
+In **Site List**, choose **Export (.json)** to save profiles and domains. Use **Import (.json)** to preview a backup. **Apply backup** replaces your current profiles and domains, then turns SurfFlow off.
 
-## 📚 Документація
+Usernames and passwords stay out of the backup. SurfFlow stores them locally without its own encryption. After restoring, re-enter credentials where needed and check the active profile before turning SurfFlow back on. [Read the privacy notice](release/PRIVACY.md).
 
-[Посібник користувача](docs/USER_GUIDE.md) · [Приватність](release/PRIVACY.md) · [Розробка](docs/DEVELOPMENT.md) · [Тестування](docs/TESTING.md) · [Історія змін](docs/CHANGELOG.md)
+## 🛠️ Built with
+
+HTML · CSS · JavaScript · Manifest V3 · [Fredoka and Nunito](fonts/README.md)
+
+## 📚 Documentation
+
+[Privacy](release/PRIVACY.md) · [Release notes](release/GITHUB_RELEASE.md)
+
+Available in Ukrainian — [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md)
+
+## 📜 License
+
+SurfFlow code is available under the [MIT License](LICENSE) © 2026 Vitalii (Wallert).
+
+The bundled [Fredoka](fonts/Fredoka-OFL.txt) and [Nunito](fonts/Nunito-OFL.txt) fonts retain their SIL Open Font Licenses. The [Public Suffix List](public_suffix_list.dat) is distributed under [MPL 2.0](https://mozilla.org/MPL/2.0/).

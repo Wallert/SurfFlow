@@ -18,6 +18,7 @@
 | Спливаюче вікно | [popup.html](../popup.html), [src/popup](../src/popup/) |
 | Редактор профілів і загальні елементи налаштувань | [options.html](../options.html), [options.js](../src/options/options.js) |
 | Масове редагування доменів, імпорт та експорт | [sites.js](../src/options/sites.js) |
+| Перемикання теми та кольори | [theme.js](../src/shared/theme.js), [theme.css](../src/shared/theme.css) |
 | Тексти інтерфейсу | [Налаштування](../src/options/strings.js), [спливаюче вікно](../src/popup/strings.js) |
 | Складання ZIP та автоматичні перевірки | [scripts](../scripts/), [tests](../tests/), [GitHub Actions](../.github/workflows/checks.yml) |
 

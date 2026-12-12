@@ -100,6 +100,16 @@ async function main() {
     verify(await page.locator('#proxy-editor').isHidden() && await page.locator('#btn-new-proxy').isVisible(), 'Settings opens to saved proxies with one add action');
     verify(await page.locator('.eye-closed:visible').count() === 0, 'Hidden password icon is hidden under CSP');
     verify(await page.locator('#badge-display-count').isChecked(),'Toolbar defaults to the domain counter');
+    await page.evaluate(() => {
+      const local = chrome.storage.local, set = local.set;
+      local.set = async () => { local.set = set; throw new Error('Theme save failed'); };
+    });
+    await page.locator('#theme-toggle').click();
+    verify(await page.locator('html[data-theme="light"]').count() === 1 &&
+      (await page.locator('#global-status-alert').innerText()).includes('Theme save failed'),
+      'Failed theme saves keep the previous theme and show an error');
+    await page.locator('#dismiss-options-alert').click();
+
     await page.locator('#badge-display-status').check();
     await page.waitForFunction(()=>!document.getElementById('badge-display-status').disabled);
     verify(await page.evaluate(()=>preview.state.badgeDisplay)==='status','Status-only mode saves immediately');
@@ -436,7 +446,8 @@ async function main() {
     verify(await page.locator('#proxy-editor').isHidden() && await originalRow.evaluate(el=>el===document.activeElement),'Closing returns focus to the edited row');
     await addedRow.click();
     const listBox = await page.locator('.proxy-list-card').boundingBox(), editorBox = await page.locator('#proxy-editor').boundingBox();
-    verify(editorBox.x > listBox.x + listBox.width && Math.abs(editorBox.y-listBox.y)<2,'The list and editor sit side by side on a wide display');
+    verify(listBox.y >= editorBox.y + editorBox.height && Math.abs(editorBox.width - listBox.width) < 1,
+      'Saved profiles use the entire width below the editor on desktop');
     verify(await page.locator('#last-test').isHidden(),'Reopening the editor starts without a result');
     await page.locator('#btn-test-connection').click(); await page.evaluate(()=>preview.finishTest());
     await page.waitForFunction(()=>!document.getElementById('proxy-host').disabled);
@@ -591,6 +602,34 @@ async function main() {
     verify(await picker.innerText()==='Add proxy', 'An empty profile list offers to add a proxy');
     await picker.click();
     verify(await page.evaluate(()=>preview.optionsOpened)===2, 'The popup picker opens settings when there are no saved proxies');
+    await page.setViewportSize({width:1366,height:760});
+    await page.goto(url + '/options.html');
+    await page.evaluate(() => preview.change({
+      proxyProfiles: Array.from({length:36}, (_,i) => ({
+        id:'profile'+i, name:'Profile '+i, config:{type:'http',host:'server'+i+'.example.com',port:8181}
+      })),
+      activeProxyId:'profile0'
+    }));
+    await page.locator('#btn-new-proxy').click();
+    const stacked = () => page.evaluate(() => {
+      const editor = document.querySelector('#proxy-editor').getBoundingClientRect();
+      const list = document.querySelector('#proxy-list-card').getBoundingClientRect();
+      return editor.height > 0 && list.top >= editor.bottom && Math.abs(list.width-editor.width) < 1 &&
+        document.documentElement.scrollWidth <= innerWidth;
+    });
+    verify(await stacked(), 'A new profile form sits above the full list of 36 saved servers');
+    const lastEdit = page.locator('[data-profile-id="profile35"][data-proxy-action="edit"]');
+    await lastEdit.click();
+    verify(await page.locator('#proxy-host').inputValue() === 'server35.example.com' &&
+      await page.locator('#proxy-editor-title').evaluate(el => el === document.activeElement &&
+        el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight),
+      'Editing the last profile brings its form back into view');
+    await page.locator('#btn-close-proxy').click();
+    verify(await lastEdit.evaluate(el => el === document.activeElement && el.getBoundingClientRect().bottom <= innerHeight),
+      'Closing the editor returns to the last row');
+    await lastEdit.click();
+    await page.setViewportSize({width:375,height:760});
+    verify(await stacked(), 'The saved list stays below the editor on narrow screens');
     await page.goto(url + '/popup.html?storageError=1');
     verify((await page.locator('#status-text').innerText()).includes('Помилка'), 'Storage failure does not pretend the extension is disabled');
     verify(await page.locator('#global-toggle').isDisabled() && await page.locator('#auto-detect-toggle').isDisabled() && await page.locator('#btn-manual-add').isDisabled(), 'Controls stay locked when initial state could not be read');

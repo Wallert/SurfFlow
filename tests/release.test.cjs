@@ -28,3 +28,12 @@ test('Release packaging refuses inconsistent versions',()=>{
     assert.throws(()=>buildPackage(fixture),/versions must match/);
   }finally{fs.rmSync(fixture,{recursive:true,force:true});}
 });
+
+test('Package includes the MIT license and retains third-party notices', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.license, 'MIT');
+  for (const file of ['LICENSE', 'fonts/Fredoka-OFL.txt', 'fonts/Nunito-OFL.txt', 'public_suffix_list.dat']) {
+    assert.ok(FILES.includes(file), file);
+  }
+  assert.match(fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'), /^MIT License/);
+});

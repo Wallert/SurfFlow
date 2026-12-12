@@ -5,7 +5,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const FILES = Object.freeze([
   'manifest.json', 'background.js', 'public_suffix_list.dat',
-  'src/shared/common.js',
+  'LICENSE', 'src/shared/common.js', 'src/shared/theme.js', 'src/shared/theme.css',
   'src/background/toolbar.js', 'src/background/routing.js', 'src/background/profiles.js',
   'src/background/diagnostics.js', 'src/background/auto-detect.js', 'src/background/backup.js',
   'options.html', 'src/options/options.css', 'src/options/strings.js',

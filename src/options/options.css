@@ -855,7 +855,8 @@ input, textarea { caret-color: var(--mint-primary); }
 .field-error { color: #991b1b; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 [aria-invalid="true"] { outline: 2px solid var(--rose-primary); outline-offset: 1px; }
 .auth-note { margin-top: -8px; margin-bottom: 12px; font-size: 12px; }
-.proxy-workspace { display: grid; gap: 20px; align-items: start; }
+.proxy-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.proxy-editor { scroll-margin-block: 16px; }
 .proxy-workspace > section { min-width: 0; }
 .proxy-panel-heading {
   display: flex;
@@ -1016,9 +1017,6 @@ input, textarea { caret-color: var(--mint-primary); }
 .proxy-feedback:not(:has(.show)) { display: none; }
 .proxy-feedback:has(.show) { margin-top: 0; }
 #btn-activate-proxy:disabled { opacity: .55; }
-@media (min-width: 1140px) {
-  .proxy-workspace.has-editor { grid-template-columns: minmax(230px, .72fr) minmax(0, 1.75fr); }
-}
 .accordion-header:disabled { color: var(--clay-text-muted); cursor: default; }
 .accordion-header:disabled .arrow { visibility: hidden; }
 .alert-icon { flex-shrink: 0; margin-top: 3px; }

@@ -6,7 +6,7 @@ SurfFlow routes selected website domains through a proxy server chosen by the us
 
 ## Data processed on your device
 
-The extension stores your selected domains, saved proxy profiles and which one is active, enable and automatic-detection preferences, language, toolbar display preference, routing status, and the latest connection-test result in the browser's local extension storage. Each profile includes the proxy type, address and port, an optional name, and optional HTTP/HTTPS credentials. The latest test result contains its time, server endpoint, duration, country code when available, whether entered credentials went unverified, and any error.
+The extension stores your selected domains, saved proxy profiles and which one is active, enable and automatic-detection preferences, language, light or dark theme, toolbar display preference, routing status, and the latest connection-test result in the browser's local extension storage. Each profile includes the proxy type, address and port, an optional name, and optional HTTP/HTTPS credentials. The latest test result contains its time, server endpoint, duration, country code when available, whether entered credentials went unverified, and any error.
 
 If the routing status cannot be saved locally, SurfFlow keeps a temporary copy of the status in browser session storage until the next successful status update or the end of the session.
 

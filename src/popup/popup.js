@@ -40,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let activeAlertTimeout = null, activeAlert = null, alertFocus = null;
 
   const Core = SurfFlowCore;
+  const renderTheme = setupThemeButton(showError);
   let data = {}, mutationBusy = false, autoDetectBusy = false, clearTimer, dataLoaded = false, loadFailed = false;
   let listFocus = null;
 
@@ -47,6 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function applyLanguage(lang) {
     currentLanguage = Object.hasOwn(TRANSLATIONS, lang) ? lang : "uk";
     document.documentElement.lang = currentLanguage;
+    renderTheme(document.documentElement.dataset.theme);
     const t = TRANSLATIONS[currentLanguage];
     document.querySelectorAll("[data-i18n]").forEach(element => {
       const key = element.dataset.i18n;
@@ -237,7 +239,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateCurrentButton();
   }
   async function refreshData() {
-    data = await chrome.storage.local.get(["proxyEnabled", "autoDetect", "proxySites", ...Core.PROXY_PROFILE_KEYS, "proxyStatus", "language"]);
+    data = await chrome.storage.local.get(["proxyEnabled", "autoDetect", "proxySites", ...Core.PROXY_PROFILE_KEYS, "proxyStatus", "language", "theme"]);
+    renderTheme(data.theme);
     const session = await chrome.storage.session.get("routingStatusFallback");
     data.routingStatusFallback = session.routingStatusFallback;
     dataLoaded = true; loadFailed = false;

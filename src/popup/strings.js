@@ -3,6 +3,8 @@
 // i18n Translations Dictionary
 const TRANSLATIONS = {
   "uk": {
+    "switch-light": "Увімкнути світлу тему",
+    "switch-dark": "Увімкнути темну тему",
     "status-loading": "Завантаження системи...",
     "status-active": "Маршрути через проксі активні",
     "status-inactive": "Вимкнено: системні налаштування",
@@ -43,6 +45,8 @@ const TRANSLATIONS = {
     "remove-site": "Видалити {domain}"
   },
   "en": {
+    "switch-light": "Switch to light theme",
+    "switch-dark": "Switch to dark theme",
     "status-loading": "System loading...",
     "status-active": "Proxy routes are active",
     "status-inactive": "Disabled: system settings",

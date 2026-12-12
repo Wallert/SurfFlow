@@ -3,11 +3,13 @@
 // i18n Translations Dictionary
 const TRANSLATIONS = {
   "uk": {
+    "switch-light": "Увімкнути світлу тему",
+    "switch-dark": "Увімкнути темну тему",
     "sidebar-subtitle": "Панель Конфігурації",
     "nav-proxy": "Проксі-сервери",
     "nav-sites": "Список сайтів",
     "nav-help": "Довідка & Tor",
-    "copyright": "© 2026 Всі права захищено",
+    "copyright": "© 2026 Vitalii (Wallert)",
     "proxy-list-title": "Збережені проксі",
     "proxy-list-empty": "Додайте перший проксі, щоб спрямувати через нього вибрані сайти.",
     "label-proxy-name": "Коротка назва (необов’язково)",
@@ -32,7 +34,7 @@ const TRANSLATIONS = {
     "label-host": "Адреса сервера (IP або Хост)",
     "host-placeholder": "Наприклад: 127.0.0.1 або vps.server",
     "label-port": "Порт підключення",
-    "port-placeholder": "9150 (Tor) або 1080",
+    "port-placeholder": "1080",
     "btn-test": "Тестувати з'єднання",
     "auth-title": "Авторизація HTTP/HTTPS (необов'язково)",
     "auth-unavailable": "Авторизація доступна лише для HTTP/HTTPS. SOCKS працює без логіна й пароля.",
@@ -123,11 +125,13 @@ const TRANSLATIONS = {
     "badge-error": "Не вдалося зберегти: {error}"
   },
   "en": {
+    "switch-light": "Switch to light theme",
+    "switch-dark": "Switch to dark theme",
     "sidebar-subtitle": "Configuration Panel",
     "nav-proxy": "Proxy Servers",
     "nav-sites": "Site List",
     "nav-help": "Help & Tor",
-    "copyright": "© 2026 All rights reserved",
+    "copyright": "© 2026 Vitalii (Wallert)",
     "proxy-list-title": "Saved proxies",
     "proxy-list-empty": "Add your first proxy to route selected sites through it.",
     "label-proxy-name": "Short name (optional)",
@@ -152,7 +156,7 @@ const TRANSLATIONS = {
     "label-host": "Server Address (IP or Host)",
     "host-placeholder": "For example: 127.0.0.1 or vps.server",
     "label-port": "Connection Port",
-    "port-placeholder": "9150 (Tor) or 1080",
+    "port-placeholder": "1080",
     "btn-test": "Test Connection",
     "auth-title": "HTTP/HTTPS authentication (optional)",
     "auth-unavailable": "Authentication is available for HTTP/HTTPS only. SOCKS works without a username or password.",
