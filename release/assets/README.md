@@ -16,5 +16,4 @@ Regenerate with Playwright, OpenSSL and a supported test browser:
 node scripts/capture-store.cjs
 ```
 
-`EXTENSION_BROWSER`, `OPENSSL_PATH` and optional `SCREENSHOT_DIR` work as documented in the project README.
-
+`EXTENSION_BROWSER`, `OPENSSL_PATH` and optional `SCREENSHOT_DIR` work as documented in the [testing guide](../../docs/TESTING.md).

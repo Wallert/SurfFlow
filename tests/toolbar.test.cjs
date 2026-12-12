@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const Toolbar = require('../toolbar.js');
+const Toolbar = require('../src/background/toolbar.js');
 const {createHarness,settle} = require('./harness.cjs');
 
 test('Count and status modes describe routing without ON or a false health promise', () => {

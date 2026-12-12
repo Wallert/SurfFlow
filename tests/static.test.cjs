@@ -10,8 +10,14 @@ test('Extension pages comply with strict packaged-script/style CSP', () => {
   for (const name of ['popup.html', 'options.html']) {
     const html = fs.readFileSync(path.join(root, name), 'utf8');
     assert.ok(!/\bstyle\s*=|\bon\w+\s*=|<style\b/i.test(html), name + ' contains inline styling or handlers');
-    assert.ok(html.indexOf('src="common.js"') < html.indexOf('src="' + name.replace('.html', '.js') + '"'));
-    for (const [, asset] of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css|png))"/g)) assert.ok(fs.existsSync(path.join(root, asset)), asset);
+    const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
+    const page = name.replace('.html', '');
+    assert.equal(scripts[0], 'src/shared/common.js');
+    assert.equal(scripts.at(-1), 'src/' + page + '/' + page + '.js');
+    const { FILES } = require('../scripts/package-release.cjs');
+    for (const [, asset] of html.matchAll(/(?:src|href)="([^"#]+\.(?:js|css|png))"/g)) {
+      assert.ok(fs.existsSync(path.join(root, asset)) && FILES.includes(asset), asset);
+    }
   }
 });
 test('Declared icon assets have the correct PNG dimensions', () => {
@@ -27,7 +33,7 @@ test('Main text and dark actions meet text contrast requirements', () => {
     return color.match(/\w\w/g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
   }
   function contrast(a, b) { const values = [luminance(a), luminance(b)].sort((x, y) => y - x); return (values[0] + .05) / (values[1] + .05); }
-  for (const file of ['popup.css', 'options.css']) {
+  for (const file of ['src/popup/popup.css', 'src/options/options.css']) {
     const css = fs.readFileSync(path.join(root, file), 'utf8');
     const token = name => css.match(new RegExp('--' + name + ': #([a-f0-9]{6})'))[1];
     // The user explicitly restored the original mint/rose palette and white

@@ -2,13 +2,15 @@
 
 (async () => {
 
+  document.getElementById("extension-version").textContent = "SurfFlow " + chrome.runtime.getManifest().version;
+
   // Elements - Tab Navigation
   const tabLinks = {
     proxy: document.getElementById("tab-link-proxy"),
     sites: document.getElementById("tab-link-sites"),
     help: document.getElementById("tab-link-help")
   };
-  
+
   const sections = {
     proxy: document.getElementById("section-proxy"),
     sites: document.getElementById("section-sites"),
@@ -38,7 +40,7 @@
   const inputPass = document.getElementById("proxy-password");
   const deleteDialog = document.getElementById("proxy-delete-dialog");
   const confirmDeleteButton = document.getElementById("btn-confirm-delete-proxy");
-  
+
   // Elements - Connection Test
   const btnTestConn = document.getElementById("btn-test-connection");
 
@@ -47,17 +49,8 @@
   const accordionHeader = accordion.querySelector(".accordion-header");
   const accordionContent = accordion.querySelector(".accordion-content");
 
-  // Elements - Sites List Control
-  const sitesTextarea = document.getElementById("sites-textarea");
-  const btnSaveSites = document.getElementById("btn-save-sites");
-  const btnExportSites = document.getElementById("btn-export-sites");
   const retrySettings = document.getElementById("retry-settings");
-  const backupLimitMiB = 16;
-  const backupLimitBytes = backupLimitMiB * 1024 * 1024;
-  let baseSites = null;
-  const backupFile = document.getElementById("backup-file");
-  const backupButtons = ["btn-export-backup", "btn-import-backup", "btn-apply-backup", "btn-cancel-backup"].map(id => document.getElementById(id));
-  let pendingBackup = null, backupBusy = false, backupGeneration = 0;
+  let pendingRefresh = null;
 
   // Elements - Global Alert Banner
   const globalAlert = document.getElementById("global-status-alert");
@@ -66,250 +59,8 @@
 
   let currentLanguage = "uk"; // Default language
 
-  // i18n Translations Dictionary
-  const TRANSLATIONS = {
-    "uk": {
-      "sidebar-subtitle": "Панель Конфігурації",
-      "nav-proxy": "Проксі-сервери",
-      "nav-sites": "Список сайтів",
-      "nav-help": "Довідка & Tor",
-      "copyright": "© 2026 Всі права захищено",
-      "proxy-list-title": "Збережені проксі",
-      "proxy-list-empty": "Додайте перший проксі, щоб спрямувати через нього вибрані сайти.",
-      "label-proxy-name": "Коротка назва (необов’язково)",
-      "btn-new-proxy": "Додати проксі",
-      "btn-close-proxy": "Закрити",
-      "btn-paste-proxy": "Вставити проксі",
-      "proxy-paste-unavailable": "Немає доступу до буфера обміну. Вставте рядок у поле адреси через Ctrl+V.",
-      "proxy-paste-empty": "Буфер обміну порожній. Скопіюйте дані проксі й повторіть спробу.",
-      "proxy-paste-invalid": "Перевірте формат рядка. Наприклад, IP:порт:логін:пароль або IP:порт.",
-      "btn-activate-proxy": "Зробити активним",
-      "proxy-activate-note": "Збережіть зміни, щоб зробити цей проксі активним.",
-      "profile-new": "Новий проксі",
-      "profile-edit": "Редагувати",
-      "profile-edit-title": "Редагування проксі",
-      "profile-active": "Активний",
-      "profile-activated": "Проксі вибрано для маршрутизації.",
-      "profile-discard": "Відкинути незбережені зміни?",
-      "profile-removed": "Цей проксі вже видалено в іншій вкладці. Додайте його як новий або виберіть інший.",
-      "test-country": "Країна вихідної IP-адреси",
-      "test-country-unknown": "не визначено",
-      "label-type": "Тип проксі",
-      "label-host": "Адреса сервера (IP або Хост)",
-      "host-placeholder": "Наприклад: 127.0.0.1 або vps.server",
-      "label-port": "Порт підключення",
-      "port-placeholder": "9150 (Tor) або 1080",
-      "btn-test": "Тестувати з'єднання",
-      "auth-title": "Авторизація HTTP/HTTPS (необов'язково)",
-      "auth-unavailable": "Авторизація доступна лише для HTTP/HTTPS. SOCKS працює без логіна й пароля.",
-      "dismiss-message": "Закрити повідомлення",
-      "backup-title": "Резервна копія",
-      "backup-note": "Копія містить збережені проксі й домени. Їхні логіни та паролі залишаються в браузері.",
-      "backup-export": "Експорт (.json)",
-      "backup-import": "Імпорт (.json)",
-      "backup-warning": "Застосування замінить збережені проксі й список сайтів та вимкне SurfFlow. За потреби введіть логіни й паролі знову.",
-      "backup-apply": "Застосувати копію",
-      "backup-cancel": "Скасувати",
-      "backup-summary": "Доменів: {count}. Проксі: {proxies}. Активний: {server}.",
-      "backup-none": "не налаштовано",
-      "backup-restored": "Резервну копію застосовано. Перевірте активний проксі та введіть дані авторизації за потреби.",
-      "backup-large": "Максимальний розмір резервної копії — {limit} МіБ.",
-      "backup-quota": "Дані цієї копії не помістяться у сховище браузера. Виберіть копію з меншою кількістю доменів або проксі.",
-      "retry-settings": "Повторити завантаження налаштувань",
-      "auth-unverified": "Браузер не перевірив введені облікові дані.",
-      "row-auth-hint": "З’єднання працює. Браузер не запитував введений логін і пароль.",
-      "backup-invalid-json": "Файл містить некоректний JSON.",
-      "last-test": "Останній тест",
-      "test-success": "успішно",
-      "label-user": "Користувач",
-      "user-placeholder": "Введіть логін",
-      "label-pass": "Пароль",
-      "pass-placeholder": "Введіть пароль",
-      "btn-save": "Зберегти зміни",
-      "btn-clear": "Видалити",
-      "btn-row-test": "Тестувати",
-      "row-test-success": "З’єднання працює",
-      "row-test-error": "Помилка",
-      "proxy-delete-title": "Видалити проксі?",
-      "proxy-delete-active-note": "Це активний проксі. Його видалення вимкне SurfFlow.",
-      "btn-clear-active-confirm": "Видалити й вимкнути SurfFlow",
-      "sites-title": "Масове керування списком сайтів",
-      "sites-desc": "Вставте список доменів (по одному на рядок, без http:// та www.).",
-      "label-sites-list": "Домени для маршрутизації через проксі",
-      "sites-placeholder": "reddit.com\ninstagram.com\nx.com",
-      "btn-save-sites": "Оновити список",
-      "btn-export-sites": "Експорт (.txt)",
-      "help-title": "Довідка та налаштування Tor",
-      "help-desc": "Tor, HTTP/HTTPS-проксі та SSH-тунель: що потрібно для підключення.",
-      "help-tor-title": "🚀 Як використовувати безкоштовний Tor як проксі?",
-      "help-tor-step1": "Завантажте та запустіть <strong>Tor Browser</strong> (можна згорнути, він має працювати у фоні).",
-      "help-tor-step2": "Tor автоматично створює локальний SOCKS5-проксі на вашому комп'ютері.",
-      "help-tor-step3-head": "Введіть такі налаштування в першій вкладці SurfFlow:",
-      "help-tor-step3-type": "Тип проксі",
-      "help-tor-step3-host": "Адреса",
-      "help-tor-step3-port": "Порт",
-      "help-tor-step4": "Збережіть налаштування, додайте потрібні домени та увімкніть SurfFlow у спливаючому вікні. Tor Browser має залишатися запущеним.",
-      "help-comm-title": "🔑 Використання комерційних проксі-сервісів (Найпростіший спосіб)",
-      "help-comm-desc": "Використайте параметри свого постачальника. Підтримка авторизації залежить від протоколу.",
-      "help-comm-step1": "Для логіна та пароля використовуйте <strong>HTTP або HTTPS</strong>. Chrome не підтримує авторизацію SOCKS4/SOCKS5.",
-      "help-comm-step2": "Сервіс надасть вам IP-адресу (хост), порт підключення, а також логін та пароль для авторизації.",
-      "help-comm-step3": "Введіть адресу та порт на вкладці <strong>Проксі-сервери</strong>.",
-      "help-comm-step4": "Для HTTP/HTTPS заповніть блок <strong>Авторизація</strong> та збережіть налаштування. Паролі зберігаються локально у профілі браузера.",
-      "help-vps-title": "🛡️ Використання власного VPS-сервера",
-      "help-vps-desc": "Відкрийте PowerShell і запустіть SSH-тунель. Залишайте це вікно відкритим, поки потрібне підключення:",
-      "help-vps-step": "В налаштуваннях SurfFlow вкажіть: тип",
-      "help-vps-port": "порт",
-      "help-vps-host": "хост",
-      "alert-auto-parsed": "Поля проксі заповнено.",
-      "alert-add-success": "Проксі додано до списку.",
-      "alert-save-success": "Зміни збережено.",
-      "alert-save-error": "Помилка збереження: {error}",
-      "alert-clear-success": "Проксі видалено.",
-      "alert-clear-error": "Помилка очищення: {error}",
-      "alert-sites-saved": "Успішно збережено {count} сайтів!",
-      "alert-sites-error": "Помилка: {error}",
-      "alert-export-empty": "Список сайтів порожній. Немає чого експортувати.",
-      "btn-testing": "Перевірка...",
-      "btn-test-connection": "Тестувати з'єднання",
-      "alert-test-setup-failed": "<strong>З'єднання не вдалося.</strong> <br>Помилка: <code>{error}</code>",
-      "alert-test-error-generic": "Не вдалося підключитися через цей проксі-сервер (перевірте хост/IP, порт, тип проксі та авторизаційні дані)",
-      "alert-test-failed-details": "<strong>З'єднання не вдалося.</strong> <br>Помилка: <code>{error}</code>.",
-      "delete-cancel": "Скасувати",
-      "test-route-required": "Для перевірки збережіть і виберіть цей проксі, додайте cloudflare.com до списку сайтів та увімкніть SurfFlow.",
-      "test-control-blocked": "Тест не розпочато: проксі контролює інше розширення або політика браузера. Вимкніть інше проксі-розширення або зверніться до адміністратора.",
-      "badge-title": "Значок у браузері",
-      "badge-note": "Оберіть позначку на панелі браузера. Зміни зберігаються одразу.",
-      "badge-count": "Кількість сайтів",
-      "badge-count-note": "Число доменів у списку",
-      "badge-status": "Лише стан",
-      "badge-status-note": "М'ятна крапка, коли маршрути активні",
-      "badge-saving": "Збереження…",
-      "badge-saved": "Збережено",
-      "badge-error": "Не вдалося зберегти: {error}"
-    },
-    "en": {
-      "sidebar-subtitle": "Configuration Panel",
-      "nav-proxy": "Proxy Servers",
-      "nav-sites": "Site List",
-      "nav-help": "Help & Tor",
-      "copyright": "© 2026 All rights reserved",
-      "proxy-list-title": "Saved proxies",
-      "proxy-list-empty": "Add your first proxy to route selected sites through it.",
-      "label-proxy-name": "Short name (optional)",
-      "btn-new-proxy": "Add Proxy",
-      "btn-close-proxy": "Close",
-      "btn-paste-proxy": "Paste Proxy",
-      "proxy-paste-unavailable": "Clipboard access is unavailable. Press Ctrl+V in the server address field.",
-      "proxy-paste-empty": "The clipboard is empty. Copy the proxy details and try again.",
-      "proxy-paste-invalid": "Check the format. For example, IP:port:username:password or IP:port.",
-      "btn-activate-proxy": "Make Active",
-      "proxy-activate-note": "Save changes to make this proxy active.",
-      "profile-new": "New proxy",
-      "profile-edit": "Edit",
-      "profile-edit-title": "Edit proxy",
-      "profile-active": "Active",
-      "profile-activated": "Proxy selected for routing.",
-      "profile-discard": "Discard unsaved changes?",
-      "profile-removed": "This proxy was removed in another tab. Add it as a new proxy or select another one.",
-      "test-country": "Exit IP country",
-      "test-country-unknown": "unknown",
-      "label-type": "Proxy Type",
-      "label-host": "Server Address (IP or Host)",
-      "host-placeholder": "For example: 127.0.0.1 or vps.server",
-      "label-port": "Connection Port",
-      "port-placeholder": "9150 (Tor) or 1080",
-      "btn-test": "Test Connection",
-      "auth-title": "HTTP/HTTPS authentication (optional)",
-      "auth-unavailable": "Authentication is available for HTTP/HTTPS only. SOCKS works without a username or password.",
-      "dismiss-message": "Dismiss message",
-      "backup-title": "Backup",
-      "backup-note": "The backup includes saved proxies and domains. Usernames and passwords stay in the browser.",
-      "backup-export": "Export (.json)",
-      "backup-import": "Import (.json)",
-      "backup-warning": "Applying replaces saved proxies and the site list and disables SurfFlow. Re-enter your usernames and passwords if needed.",
-      "backup-apply": "Apply backup",
-      "backup-cancel": "Cancel",
-      "backup-summary": "Domains: {count}. Proxies: {proxies}. Active: {server}.",
-      "backup-none": "not configured",
-      "backup-restored": "Backup applied. Check the active proxy and enter authentication if needed.",
-      "backup-large": "The maximum backup size is {limit} MiB.",
-      "backup-quota": "This backup will not fit in browser storage. Choose a backup with fewer domains or proxies.",
-      "retry-settings": "Retry loading settings",
-      "auth-unverified": "The browser did not verify the entered credentials.",
-      "row-auth-hint": "The connection works. The browser did not request the entered username and password.",
-      "backup-invalid-json": "The file contains invalid JSON.",
-      "last-test": "Last test",
-      "test-success": "successful",
-      "label-user": "Username",
-      "user-placeholder": "Enter username",
-      "label-pass": "Password",
-      "pass-placeholder": "Enter password",
-      "btn-save": "Save Changes",
-      "btn-clear": "Delete",
-      "btn-row-test": "Test",
-      "row-test-success": "Connection works",
-      "row-test-error": "Failed",
-      "proxy-delete-title": "Delete proxy?",
-      "proxy-delete-active-note": "This is the active proxy. Deleting it will disable SurfFlow.",
-      "btn-clear-active-confirm": "Delete and Disable SurfFlow",
-      "sites-title": "Bulk Site Management",
-      "sites-desc": "Paste domain list (one per line, without http:// and www.).",
-      "label-sites-list": "Domains routed through the proxy",
-      "sites-placeholder": "reddit.com\ninstagram.com\nx.com",
-      "btn-save-sites": "Update List",
-      "btn-export-sites": "Export (.txt)",
-      "help-title": "Help & Tor Configuration",
-      "help-desc": "What you need to connect with Tor, HTTP/HTTPS or an SSH tunnel.",
-      "help-tor-title": "🚀 How to use free Tor as a proxy?",
-      "help-tor-step1": "Download and run <strong>Tor Browser</strong> (you can minimize it, it should run in the background).",
-      "help-tor-step2": "Tor automatically creates a local SOCKS5 proxy on your computer.",
-      "help-tor-step3-head": "Enter the following settings in the first tab of SurfFlow:",
-      "help-tor-step3-type": "Proxy type",
-      "help-tor-step3-host": "Address",
-      "help-tor-step3-port": "Port",
-      "help-tor-step4": "Save settings, add the required domains and enable SurfFlow in its popup. Keep Tor Browser running.",
-      "help-comm-title": "🔑 Using commercial proxy services (Easiest way)",
-      "help-comm-desc": "Use your provider's settings. Authentication support depends on the protocol.",
-      "help-comm-step1": "Use <strong>HTTP or HTTPS</strong> with a username and password. Chrome does not support SOCKS4/SOCKS5 authentication.",
-      "help-comm-step2": "The service will provide you with an IP address (host), port, and a username & password for authorization.",
-      "help-comm-step3": "Enter the address and port on the <strong>Proxy Servers</strong> tab.",
-      "help-comm-step4": "For HTTP/HTTPS fill in <strong>Authentication</strong> and save. Passwords are stored locally in the browser profile.",
-      "help-vps-title": "🛡️ Using your own VPS server",
-      "help-vps-desc": "Open PowerShell and run the SSH tunnel. Keep that window open while you need the connection:",
-      "help-vps-step": "In SurfFlow settings specify: type",
-      "help-vps-port": "port",
-      "help-vps-host": "host",
-      "alert-auto-parsed": "Proxy fields filled in.",
-      "alert-add-success": "Proxy added to the list.",
-      "alert-save-success": "Changes saved.",
-      "alert-save-error": "Save error: {error}",
-      "alert-clear-success": "Proxy deleted.",
-      "alert-clear-error": "Clear error: {error}",
-      "alert-sites-saved": "Successfully saved {count} sites!",
-      "alert-sites-error": "Error: {error}",
-      "alert-export-empty": "Site list is empty. Nothing to export.",
-      "btn-testing": "Testing...",
-      "btn-test-connection": "Test Connection",
-      "alert-test-setup-failed": "<strong>Connection failed.</strong> <br>Error: <code>{error}</code>",
-      "alert-test-error-generic": "Failed to connect via this proxy server (check host/IP, port, proxy type, and credentials)",
-      "alert-test-failed-details": "<strong>Connection failed.</strong> <br>Error: <code>{error}</code>.",
-      "delete-cancel": "Cancel",
-      "test-route-required": "To test, save and select this proxy, add cloudflare.com to the site list, and enable SurfFlow.",
-      "test-control-blocked": "Test not started: another extension or browser policy controls the proxy. Disable the other proxy extension or contact your administrator.",
-      "badge-title": "Browser toolbar icon",
-      "badge-note": "Choose the indicator in your browser toolbar. Changes save immediately.",
-      "badge-count": "Site count",
-      "badge-count-note": "Number of domains in the list",
-      "badge-status": "Status only",
-      "badge-status-note": "A mint dot when proxy routes are active",
-      "badge-saving": "Saving…",
-      "badge-saved": "Saved",
-      "badge-error": "Could not save: {error}"
-    }
-  };
-
   const Core = SurfFlowCore;
-  let proxyDirty = false, sitesDirty = false, proxyBusy = false, sitesBusy = false;
+  let proxyDirty = false, proxyBusy = false;
   let storedProxySettings = {}, proxySettings = {}, proxySelection;
   let pendingDeleteId, savedProxyDraft, baseProxyProfile, activeTest, editorTest;
   const profileTests = new Map();
@@ -338,7 +89,7 @@
     passwordButton.setAttribute("aria-label", passwordButton.title);
     document.title = currentLanguage === "uk" ? "Налаштування SurfFlow" : "SurfFlow Settings";
     for (const [field, message] of fieldErrors) document.getElementById(field.id + "-error").textContent = message();
-    renderProxyWorkspace(); renderLastTest(); renderBackupPreview(); renderBadgeFeedback();
+    renderProxyWorkspace(); renderLastTest(); sitesPanel.renderBackupPreview(); renderBadgeFeedback();
     renderAlert();
   }
   function proxyEndpoint(config) { return config.type + "://" + config.host + ":" + config.port; }
@@ -431,7 +182,6 @@
         const failure = new Error(response?.error || "Немає відповіді / No response");
         failure.code = response?.code;
         if (failure.code === "PROXY_CONTROL_BLOCKED") failure.uiMessage = () => TRANSLATIONS[currentLanguage]["test-control-blocked"];
-        if (failure.code === "TEST_ROUTE_REQUIRED") failure.uiMessage = () => TRANSLATIONS[currentLanguage]["test-route-required"];
         if (failure.code === "BACKUP_QUOTA") failure.uiMessage = () => TRANSLATIONS[currentLanguage]["backup-quota"];
         if (failure.code === "PROXY_PROFILE_MISSING") failure.uiMessage = () => TRANSLATIONS[currentLanguage]["profile-removed"];
         if (failure.code === "PROXY_PROFILE_CONFLICT") failure.uiMessage = () => currentLanguage === "uk"
@@ -665,9 +415,23 @@
       selectProxy(exists ? proxySelection : undefined);
     } else renderProxyWorkspace();
   }
-  async function reloadProxyEditor(id) {
-    updateProxySettings(await chrome.storage.local.get(Core.PROXY_PROFILE_KEYS));
-    selectProxy(id);
+  // The write is already committed. A failed read must never replay it.
+  async function refreshAfterCommit(id, section) {
+    if (id === undefined) selectProxy(undefined);
+    try {
+      updateProxySettings(await chrome.storage.local.get(Core.PROXY_PROFILE_KEYS));
+      if (id !== undefined) selectProxy(getProxyProfile(id) ? id : undefined);
+      pendingRefresh = null;
+      retrySettings.hidden = true;
+      return true;
+    } catch {
+      pendingRefresh = { id, section };
+      retrySettings.hidden = false;
+      retrySettings.disabled = false;
+      showStatusAlert(() => TRANSLATIONS[currentLanguage]["refresh-saved-" + section], "error", section);
+      retrySettings.focus();
+      return false;
+    }
   }
   function changeProxyEditor(id) {
     if (proxyBusy || id === proxySelection) return false;
@@ -803,14 +567,15 @@
     field.addEventListener("change", markProxyDirty);
   }
   inputType.addEventListener("change", () => { syncAuth(); if (supportsAuth() && (inputUser.value || inputPass.value)) setAuthOpen(true); });
-  sitesTextarea.addEventListener("input", () => { sitesDirty = true; clearFieldError(sitesTextarea); });
   function setProxyBusy(busy) {
+    // Keep stale profile controls locked until a read-only retry succeeds.
+    busy = busy || !!pendingRefresh;
     proxyBusy = busy;
     proxyForm.setAttribute("aria-busy", String(busy));
     for (const element of proxyForm.elements) element.disabled = busy;
     renderProxyWorkspace();
     syncAuth();
-    updateBackupButtons();
+    sitesPanel.updateBackupButtons();
   }
   function readProxy() {
     const config = proxyDraftConfig();
@@ -835,7 +600,7 @@
       creating = proxySelection === null;
       setProxyBusy(true);
       const saved = await sendRuntimeMessage({ action: "SAVE_PROXY_CONFIG", profileId: proxySelection, name, config, baseProfile: baseProxyProfile });
-      await reloadProxyEditor(creating ? undefined : saved.profileId);
+      if (!await refreshAfterCommit(creating ? undefined : saved.profileId, "proxy")) return;
       savedId = saved.profileId;
       showStatusAlert(() => TRANSLATIONS[currentLanguage][creating ? "alert-add-success" : "alert-save-success"], "success", "proxy");
     } catch (error) { showError(error, "proxy"); }
@@ -920,107 +685,14 @@
     }
   }
   btnTestConn.addEventListener("click", () => startProxyTest());
-  btnSaveSites.addEventListener("click", async () => {
-    if (sitesBusy || baseSites === null) return;
-    try {
-      const sites = readSites();
-      sitesBusy = true; btnSaveSites.disabled = true; sitesTextarea.readOnly = true;
-      updateBackupButtons();
-      const result = await sendRuntimeMessage({ action: "REPLACE_SITES", sites, baseSites });
-      fillSites(result.sites);
-      showStatusAlert(() => TRANSLATIONS[currentLanguage]["alert-sites-saved"].replace("{count}", result.sites.length), "success", "sites");
-    } catch (error) { showError(error, "sites"); }
-    finally { sitesBusy = false; btnSaveSites.disabled = false; sitesTextarea.readOnly = false; updateBackupButtons(); }
+  const sitesPanel = createSitesPanel({
+    strings: () => TRANSLATIONS[currentLanguage],
+    proxyIsBusy: () => proxyBusy,
+    sitesVisible: () => activeSection === "sites",
+    setProxyBusy, refreshAfterCommit, sendRuntimeMessage, proxyLabel,
+    showStatusAlert, showError, hideAlert, clearFieldError, fieldError, localizedCoreError
   });
-  btnExportSites.addEventListener("click", () => {
-    try {
-      const sites = readSites();
-      if (!sites.length) return showStatusAlert(() => TRANSLATIONS[currentLanguage]["alert-export-empty"], "error", "sites");
-      const url = URL.createObjectURL(new Blob([sites.join("\n") + "\n"], { type: "text/plain;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url; link.download = "surfflow-sites.txt"; document.body.append(link); link.click(); link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) { showError(error, "sites"); }
-  });
-  function readSites() {
-    clearFieldError(sitesTextarea);
-    try { return Core.parseSiteList(sitesTextarea.value); }
-    catch (error) { throw fieldError(sitesTextarea, () => localizedCoreError(error)); }
-  }
-  function fillSites(sites) {
-    baseSites = sites;
-    sitesTextarea.value = sites.join("\n");
-    sitesDirty = false;
-  }
-  function updateBackupButtons() { for (const button of backupButtons) button.disabled = backupBusy || proxyBusy || sitesBusy; }
-  function renderBackupPreview() {
-    document.getElementById("backup-preview").hidden = !pendingBackup;
-    if (!pendingBackup) return;
-    const { proxySites, proxyProfiles, activeProxyId } = pendingBackup.settings;
-    const profile = proxyProfiles.find(item => item.id === activeProxyId), t = TRANSLATIONS[currentLanguage];
-    document.getElementById("backup-summary").textContent = t["backup-summary"]
-      .replace("{count}", proxySites.length).replace("{proxies}", proxyProfiles.length)
-      .replace("{server}", () => profile ? proxyLabel(profile) : t["backup-none"]);
-  }
-  function downloadText(text, filename, type) {
-    const url = URL.createObjectURL(new Blob([text], { type })), link = document.createElement("a");
-    link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  document.getElementById("btn-export-backup").addEventListener("click", async () => {
-    if (backupBusy || proxyBusy || sitesBusy) return;
-    backupBusy = true; updateBackupButtons();
-    try {
-      const settings = await chrome.storage.local.get([...Core.PROXY_PROFILE_KEYS, "proxySites"]);
-      const text = JSON.stringify(Core.createBackup(settings)) + "\n";
-      if (new Blob([text]).size > backupLimitBytes) throw backupError("backup-large");
-      downloadText(text, "surfflow-backup.json", "application/json;charset=utf-8");
-    } catch (error) { showError(error, "sites"); }
-    finally { backupBusy = false; updateBackupButtons(); }
-  });
-  document.getElementById("btn-import-backup").addEventListener("click", () => { backupFile.value = ""; backupFile.click(); });
-  backupFile.addEventListener("change", async () => {
-    const file = backupFile.files[0];
-    if (!file) return;
-    const generation = ++backupGeneration;
-    pendingBackup = null; renderBackupPreview(); backupBusy = true; updateBackupButtons();
-    try {
-      if (file.size > backupLimitBytes) throw backupError("backup-large");
-      let value;
-      try { value = JSON.parse(await file.text()); }
-      catch { throw backupError("backup-invalid-json"); }
-      if (generation !== backupGeneration) return;
-      let backup;
-      try { backup = Core.createBackup(Core.parseBackup(value)); }
-      catch (error) { error.uiMessage = () => localizedCoreError(error); throw error; }
-      await sendRuntimeMessage({ action: "CHECK_BACKUP_SPACE", backup });
-      if (generation !== backupGeneration) return;
-      pendingBackup = backup;
-      hideAlert("sites"); renderBackupPreview(); document.getElementById("backup-preview").scrollIntoView({ block: "nearest" });
-    } catch (error) { if (generation === backupGeneration) showError(error, "sites"); }
-    finally { if (generation === backupGeneration) { backupBusy = false; updateBackupButtons(); } }
-  });
-  function backupError(key) {
-    const message = () => TRANSLATIONS[currentLanguage][key].replace("{limit}", backupLimitMiB);
-    const error = new Error(message());
-    error.uiMessage = message;
-    return error;
-  }
-  document.getElementById("btn-cancel-backup").addEventListener("click", () => { pendingBackup = null; renderBackupPreview(); document.getElementById("btn-import-backup").focus(); });
-  document.getElementById("btn-apply-backup").addEventListener("click", async () => {
-    if (!pendingBackup || backupBusy || proxyBusy || sitesBusy) return;
-    const backup = pendingBackup;
-    let applied = false;
-    backupBusy = true; sitesBusy = true; btnSaveSites.disabled = true; sitesTextarea.readOnly = true; setProxyBusy(true);
-    try {
-      await sendRuntimeMessage({ action: "RESTORE_BACKUP", backup });
-      await reloadProxyEditor(undefined);
-      fillSites(backup.settings.proxySites); clearFieldError(sitesTextarea);
-      pendingBackup = null; renderBackupPreview();
-      applied = true;
-      showStatusAlert(() => TRANSLATIONS[currentLanguage]["backup-restored"], "success", "sites");
-    } catch (error) { showError(error, "sites"); }
-    finally { backupBusy = sitesBusy = false; sitesTextarea.readOnly = false; btnSaveSites.disabled = false; setProxyBusy(false); updateBackupButtons(); if (activeSection === "sites") document.getElementById(applied ? "btn-import-backup" : "btn-apply-backup").focus(); }
-  });
+
   document.getElementById("lang-toggle-options").addEventListener("click", async () => {
     try {
       const language = currentLanguage === "uk" ? "en" : "uk";
@@ -1032,7 +704,7 @@
     if (changes.language) applyLanguage(changes.language.newValue);
     if (changes.badgeDisplay) fillBadgeDisplay(changes.badgeDisplay.newValue);
     if (changes.proxySites) renderBadgeCount(changes.proxySites.newValue);
-    if (changes.proxySites && baseSites !== null && !sitesDirty && !sitesBusy) fillSites(changes.proxySites.newValue || []);
+    if (changes.proxySites) sitesPanel.sync(changes.proxySites.newValue || []);
     const profileChanges = Core.PROXY_PROFILE_KEYS.filter(key => Object.hasOwn(changes, key));
     if (profileChanges.length) {
       const next = { ...storedProxySettings };
@@ -1042,14 +714,15 @@
   });
   async function loadSettings() {
     setProxyBusy(true);
-    sitesTextarea.readOnly = btnExportSites.disabled = btnSaveSites.disabled = retrySettings.disabled = true;
+    sitesPanel.setLoading(true);
+    retrySettings.disabled = true;
     for (const radio of badgeChoices) radio.disabled = true;
     try {
       const data = await chrome.storage.local.get([...Core.PROXY_PROFILE_KEYS, "proxySites", "language", "badgeDisplay"]);
       fillBadgeDisplay(data.badgeDisplay); renderBadgeCount(data.proxySites);
       updateProxySettings(data);
       selectProxy(undefined);
-      fillSites(data.proxySites || []);
+      sitesPanel.fillSites(data.proxySites || []);
       applyLanguage(data.language);
       if (!retrySettings.hidden) {
         for (const section of Object.keys(sections)) hideAlert(section);
@@ -1057,15 +730,23 @@
         tabLinks[activeSection].focus();
       }
       setProxyBusy(false);
-      sitesTextarea.readOnly = btnExportSites.disabled = btnSaveSites.disabled = false;
+      sitesPanel.setLoading(false);
       for (const radio of badgeChoices) radio.disabled = false;
     } catch (error) {
-      baseSites = null;
       retrySettings.hidden = false;
       retrySettings.disabled = false;
       showError(error);
     }
   }
-  retrySettings.addEventListener("click", loadSettings);
+  retrySettings.addEventListener("click", async () => {
+    if (!pendingRefresh) return loadSettings();
+    const { id, section } = pendingRefresh;
+    retrySettings.disabled = true;
+    if (await refreshAfterCommit(id, section)) {
+      hideAlert(section);
+      setProxyBusy(false);
+      tabLinks[activeSection].focus();
+    }
+  });
   await loadSettings();
 })();

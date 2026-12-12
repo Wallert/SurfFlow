@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SurfFlow",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "description": "Route selected domains through your proxy, with optional connection-error detection.",
   "permissions": [
     "proxy",

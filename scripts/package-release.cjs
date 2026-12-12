@@ -3,7 +3,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
-const FILES = Object.freeze(['background.js','common.js','public_suffix_list.dat','toolbar.js','fonts.css','fonts/fredoka.ttf','fonts/nunito.ttf','fonts/Fredoka-OFL.txt','fonts/Nunito-OFL.txt','icons/icon16.png','icons/icon48.png','icons/icon128.png','manifest.json','options.css','options.html','options.js','popup.css','popup.html','popup.js']);
+const FILES = Object.freeze([
+  'manifest.json', 'background.js', 'public_suffix_list.dat',
+  'src/shared/common.js',
+  'src/background/toolbar.js', 'src/background/routing.js', 'src/background/profiles.js',
+  'src/background/diagnostics.js', 'src/background/auto-detect.js', 'src/background/backup.js',
+  'options.html', 'src/options/options.css', 'src/options/strings.js',
+  'src/options/sites.js', 'src/options/options.js',
+  'popup.html', 'src/popup/popup.css', 'src/popup/strings.js', 'src/popup/popup.js',
+  'fonts/fonts.css', 'fonts/fredoka.ttf', 'fonts/nunito.ttf',
+  'fonts/Fredoka-OFL.txt', 'fonts/Nunito-OFL.txt',
+  'icons/icon16.png', 'icons/icon48.png', 'icons/icon128.png'
+]);
 function crc32(bytes) {
   let crc = 0xffffffff;
   for (const value of bytes) { crc ^= value; for (let bit=0; bit<8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0); }

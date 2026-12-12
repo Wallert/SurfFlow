@@ -52,8 +52,8 @@ async function respond(m) {
 }
 window.chrome={
   permissions:{request:async({permissions})=>clipboardAllowed && permissions.includes('clipboardRead')},
-  storage:{local:area,onChanged:{addListener:fn=>listeners.push(fn)}},
-  runtime:{lastError:null,sendMessage:(m,cb)=>{
+  storage:{local:area,session:{get:async()=>({})},onChanged:{addListener:fn=>listeners.push(fn)}},
+  runtime:{getManifest:()=>({version:'0.0.0'}),lastError:null,sendMessage:(m,cb)=>{
     messages.push(m);
     const run=()=>respond(m).then(cb);
     if(m.action===heldAction)pendingAction=run;
@@ -600,6 +600,43 @@ async function main() {
     await page.evaluate(()=>history.replaceState(null,'','/options.html#sites'));
     await page.locator('#retry-settings').click();
     verify(await page.locator('#btn-save-sites').isEnabled() && (await page.locator('#sites-textarea').inputValue()).includes('example.com'),'Retry loads the original rules before enabling writes');
+    // A committed operation must not be resubmitted after a failed UI read.
+    const failNextRead = () => page.evaluate(() => {
+      const local = chrome.storage.local;
+      const get = local.get;
+      local.get = async () => { local.get = get; throw new Error('Read unavailable'); };
+    });
+    await page.locator('#backup-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
+    await page.locator('#backup-preview').waitFor();
+    await failNextRead();
+    await page.locator('#btn-apply-backup').click();
+    await page.locator('#retry-settings').waitFor();
+    verify(await page.locator('#backup-preview').isHidden() && await page.locator('#btn-apply-backup').isDisabled(), 'Committed restore immediately consumes the preview');
+    await page.evaluate(() => preview.change({proxySites:[...preview.state.proxySites, 'later.test']}));
+    await page.locator('#retry-settings').click();
+    verify(await page.evaluate(() => preview.messages.filter(m=>m.action==='RESTORE_BACKUP').length === 1 &&
+      preview.state.proxySites.includes('later.test')) && (await page.locator('#sites-textarea').inputValue()).includes('later.test'),
+      'Retry reads profiles without overwriting newer site edits');
+    await page.locator('#tab-link-proxy').click();
+    await page.locator('#btn-new-proxy').click();
+    await page.locator('#proxy-host').fill('saved.test');
+    await page.locator('#proxy-port').fill('8080');
+    await failNextRead();
+    await page.locator('#btn-save-proxy').click();
+    await page.locator('#retry-settings').waitFor();
+    verify(await page.locator('#proxy-editor').isHidden(), 'A committed creation closes the new proxy form before refresh');
+    await page.locator('#retry-settings').click();
+    verify(await page.evaluate(() => preview.messages.filter(m=>m.action==='SAVE_PROXY_CONFIG').length===1 &&
+      preview.state.proxyProfiles.filter(p=>p.config.host==='saved.test').length===1),
+      'Retrying a read after creating a proxy does not duplicate it');
+    await page.goto(url + '/popup.html');
+    await page.evaluate(() => {
+      preview.change({proxyStatus:{state:'empty'}});
+      listeners.forEach(fn => fn({routingStatusFallback:{newValue:{state:'active'}}},'session'));
+    });
+    verify((await page.locator('#status-text').innerText()).includes('активні'), 'Popup uses verified session status when local status is stale');
+    await page.evaluate(() => listeners.forEach(fn => fn({routingStatusFallback:{}},'session')));
+    verify(!(await page.locator('#status-text').innerText()).includes('активні'), 'Popup returns to local status after recovery');
     verify(errors.length === 0, 'No JavaScript or CSP errors: ' + errors.join('\n'));
     console.log(JSON.stringify({ checks, passed: checks, errors }, null, 2));
   } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }

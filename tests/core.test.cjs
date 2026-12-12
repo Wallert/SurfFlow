@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const Core = require('../common.js');
+const Core = require('../src/shared/common.js');
 const { evaluatePAC } = require('./harness.cjs');
 const config = { type: 'socks5', host: '127.0.0.1', port: 9150 };
 for (const host of ['example.com', 'EXAMPLE.COM', 'example.com.', 'sub.example.com', 'sub.example.com.']) {
@@ -85,6 +85,19 @@ test('PAC routes Cloudflare hosts only under user-selected domain rules', () => 
   assert.equal(evaluatePAC(pac, 'example.com.'), 'SOCKS5 127.0.0.1:9150');
   assert.equal(evaluatePAC(pac, 'cloudflare.com'), 'DIRECT');
   assert.equal(evaluatePAC(pac, 'www.cloudflare.com'), 'DIRECT');
+});
+test('Diagnostic PAC routes only cloudflare.com to the candidate while preserving active sites', () => {
+  const candidate = { type: 'http', host: 'candidate.proxy', port: 3128 };
+  const activePac = Core.buildDiagnosticPACScript(candidate, ['example.com', 'cloudflare.com'], config);
+  assert.equal(evaluatePAC(activePac, 'cloudflare.com'), 'PROXY candidate.proxy:3128');
+  assert.equal(evaluatePAC(activePac, 'CLOUDFLARE.COM.'), 'PROXY candidate.proxy:3128');
+  assert.equal(evaluatePAC(activePac, 'www.cloudflare.com'), 'SOCKS5 127.0.0.1:9150');
+  assert.equal(evaluatePAC(activePac, 'sub.example.com.'), 'SOCKS5 127.0.0.1:9150');
+  assert.equal(evaluatePAC(activePac, 'unrelated.test'), 'DIRECT');
+  const disabledPac = Core.buildDiagnosticPACScript(candidate);
+  assert.equal(evaluatePAC(disabledPac, 'cloudflare.com'), 'PROXY candidate.proxy:3128');
+  assert.equal(evaluatePAC(disabledPac, 'www.cloudflare.com'), 'DIRECT');
+  assert.equal(evaluatePAC(disabledPac, 'example.com'), 'DIRECT');
 });
 test('Indexed PAC matches large rule lists by whole labels and ignores inherited keys', () => {
   const sites = Array.from({length:20_000}, (_, index) => 'site-' + index + '.test');

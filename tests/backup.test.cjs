@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const Core=require('../common.js');
+const Core=require('../src/shared/common.js');
 const {createHarness}=require('./harness.cjs');
 const backup=()=>Core.createBackup({proxyConfig:{type:'http',host:'new.proxy',port:3128,username:'private-user',password:'private-password'},proxySites:['WWW.EXAMPLE.COM.','other.test']});
 test('Backup preview and restore reject malformed ports and direct-only sites without changing settings', async () => {

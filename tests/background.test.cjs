@@ -138,16 +138,26 @@ test('Auto-detection skips private and closed tabs before persisting a domain', 
     assert.deepEqual(h.notifications, []);
   }
 });
-test('An inherited routing policy is left untouched on test, including when restoration would fail', async () => {
+test('Testing an unsaved draft while disabled temporarily routes cloudflare.com and restores inherited routing even after a transient clear failure', async () => {
   for (const value of [{mode:'system'},{mode:'direct'},{mode:'auto_detect'},{mode:'fixed_servers'},{mode:'pac_script',pacScript:{url:'https://system.test/routes.pac'}}]) {
     const underlying = {value,levelOfControl:'controllable_by_this_extension'};
-    const h = await createHarness({proxyEnabled:false},{underlying}), calls = h.calls.length;
-    let fetched = false;
-    h.control.fetch = async () => { fetched = true; };
+    const h = await createHarness({proxyEnabled:false},{underlying});
+    let observedPac = '', leaseDuringFetch;
+    h.control.fetch = async () => {
+      observedPac = h.effective.value.pacScript?.data || '';
+      leaseDuringFetch = structuredClone(h.session.proxyTestLease);
+      return { ok: true, text: async () => 'ip=203.0.113.7\nloc=DE\n' };
+    };
     h.control.failClear = 1;
-    assert.equal((await h.message({action:'TEST_PROXY',config:candidate})).code,'TEST_ROUTE_REQUIRED');
-    assert.deepEqual(h.effective,underlying); assert.equal(h.calls.length,calls); assert.equal(fetched,false);
-    assert.equal(h.session.proxyTestLease,undefined);
+    const result = await h.message({action:'TEST_PROXY',profileId:null,config:candidate});
+    assert.equal(result.success, true);
+    assert.equal(result.country, 'DE');
+    assert.equal(evaluatePAC(observedPac, 'cloudflare.com'), 'PROXY candidate.proxy:3128');
+    assert.equal(evaluatePAC(observedPac, 'example.com'), 'DIRECT');
+    assert.equal(leaseDuringFetch.hadControl, false);
+    assert.deepEqual(h.effective, underlying);
+    assert.equal(h.session.proxyTestLease, undefined);
+    assert.equal(h.state.proxyEnabled, false);
   }
 });
 
@@ -235,7 +245,12 @@ test('Storage failure does not report success or change routes', async () => {
 test('Reporting a storage failure cannot mask it with a second rejection', async () => {
   const h = await createHarness(); h.control.failStorage = true; h.control.failStatus = true;
   const result = await h.message({ action: 'ADD_SITE', domain: 'new.test' });
-  assert.equal(result.success, false); assert.equal(result.error, 'storage failed'); assert.equal(h.badges.at(-1), '!');
+  assert.equal(result.success, false); assert.equal(result.error, 'storage failed');
+  // The caller gets the write error, while the badge describes the verified, unchanged route.
+  assert.deepEqual(h.state.proxySites, ['example.com']);
+  assert.equal(evaluatePAC(h.effective.value.pacScript.data, 'new.test'), 'DIRECT');
+  assert.equal(h.session.routingStatusFallback.state, 'active');
+  assert.equal(h.badges.at(-1), '1');
 });
 test('Disabling releases the proxy and clears a stale active status even if status writes fail', async () => {
   const h = await createHarness();
@@ -279,16 +294,39 @@ test('Auth only serves proxy endpoint and stops rejected credentials per request
   assert.deepEqual(await h.auth(details), { cancel: true });
   h.chrome.webRequest.onCompleted.emit({ requestId: 'a' }); assert.equal((await h.auth(details)).authCredentials.username, 'saved');
 });
-test('An inactive draft, changed password or missing route cannot replace regular connection credentials', async () => {
-  const h = await createHarness({proxySites:['example.com','cloudflare.com']}), calls = h.calls.length;
-  for (const config of [candidate,{...h.state.proxyConfig,password:'changed'}]) {
-    assert.equal((await h.message({action:'TEST_PROXY',config})).code,'TEST_ROUTE_REQUIRED');
+test('An unsaved draft, changed password, or missing route tests via isolated credentials while preserving regular routes and auth', async () => {
+  const h = await createHarness({proxySites:['example.com','cloudflare.com']});
+  const savedPac = h.effective.value.pacScript.data;
+  const changedPassword = { ...h.state.proxyConfig, password: 'changed' };
+  for (const [draft, expectedHost, expectedPort, expectedPass] of [
+    [candidate, 'candidate.proxy', 3128, 'new'],
+    [changedPassword, 'saved.proxy', 8080, 'changed']
+  ]) {
+    const gate = deferred(), started = deferred();
+    h.control.fetch = async () => { started.resolve(); await gate.promise; return { ok: true, text: async () => 'ip=203.0.113.7\nloc=NL\n' }; };
+    const testing = h.message({ action: 'TEST_PROXY', profileId: null, config: draft });
+    await started.promise;
+    const diagnosticPac = h.effective.value.pacScript.data;
+    assert.equal(evaluatePAC(diagnosticPac, 'cloudflare.com'), `PROXY ${expectedHost}:${expectedPort}`);
+    assert.equal(evaluatePAC(diagnosticPac, 'www.cloudflare.com'), 'PROXY saved.proxy:8080');
+    assert.equal(evaluatePAC(diagnosticPac, 'example.com'), 'PROXY saved.proxy:8080');
+    assert.equal((await h.auth({ isProxy: true, requestId: 'tab-' + expectedPort, url: 'https://example.com/', challenger: { host: 'saved.proxy', port: 8080 } })).authCredentials.password, 'secret');
+    assert.deepEqual(await h.auth({ isProxy: true, requestId: 'tab-draft-' + expectedPort, url: 'https://cloudflare.com/', challenger: { host: 'candidate.proxy', port: 3128 } }), {});
+    const diagAuth = await h.auth({ isProxy: true, requestId: 'diag-' + expectedPort, url: 'https://cloudflare.com/cdn-cgi/trace', initiator: 'chrome-extension://' + h.chrome.runtime.id, challenger: { host: expectedHost, port: expectedPort } });
+    assert.equal(diagAuth.authCredentials.password, expectedPass);
+    gate.resolve();
+    const result = await testing;
+    assert.equal(result.success, true);
+    assert.equal(result.country, 'NL');
+    assert.equal(result.authUnverified, undefined);
+    assert.equal(h.effective.value.pacScript.data, savedPac);
+    assert.equal(h.session.proxyTestLease, undefined);
   }
-  assert.equal(h.calls.length,calls);
-  assert.equal(evaluatePAC(h.effective.value.pacScript.data,'www.cloudflare.com'),'PROXY saved.proxy:8080');
-  assert.equal((await h.auth({isProxy:true,requestId:'tab',url:'https://cloudflare.com/',challenger:{host:'saved.proxy',port:8080}})).authCredentials.username,'saved');
-  await h.message({action:'REMOVE_SITE',domain:'cloudflare.com'});
-  assert.equal((await h.message({action:'TEST_PROXY',config:h.state.proxyConfig})).code,'TEST_ROUTE_REQUIRED');
+  await h.message({ action: 'REMOVE_SITE', domain: 'cloudflare.com' });
+  const withoutCloudflare = await h.message({ action: 'TEST_PROXY', config: h.state.proxyConfig });
+  assert.equal(withoutCloudflare.success, true);
+  assert.equal(evaluatePAC(h.effective.value.pacScript.data, 'cloudflare.com'), 'DIRECT');
+  assert.equal(evaluatePAC(h.effective.value.pacScript.data, 'example.com'), 'PROXY saved.proxy:8080');
 });
 
 test('Migrated, added, and edited profiles can be selected without changing other saved profiles', async () => {
@@ -394,4 +432,23 @@ test('Startup removes obsolete direct-only rules while preserving the active rou
   assert.deepEqual(h.state.proxySites, ['example.com']);
   const empty = await createHarness({ proxySites: ['169.254.0.1'] });
   assert.equal(empty.state.proxyStatus.state, 'empty');
+});
+
+test('A failed status write keeps the verified route visible until local storage recovers', async () => {
+  const h = await createHarness({ proxySites: [] });
+  assert.equal(h.state.proxyStatus.state, 'empty');
+  h.control.failStatus = true;
+  assert.ok((await h.message({ action: 'ADD_SITE', domain: 'example.org' })).success);
+  await settle();
+  assert.equal(evaluatePAC(h.effective.value.pacScript.data, 'example.org'), 'PROXY saved.proxy:8080');
+  assert.equal(h.session.routingStatusFallback.state, 'active');
+  assert.equal(h.state.proxyStatus, undefined);
+  assert.equal(h.badges.at(-1), '1');
+  await h.message({ action: 'SET_BADGE_DISPLAY', display: 'count' });
+  assert.equal(h.badges.at(-1), '1');
+  h.control.failStatus = false;
+  await h.message({ action: 'REPLACE_SITES', sites: [] });
+  assert.equal(h.session.routingStatusFallback, undefined);
+  assert.equal(h.state.proxyStatus.state, 'empty');
+  assert.equal(h.badges.at(-1), '0');
 });

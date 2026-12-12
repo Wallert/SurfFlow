@@ -1,12 +1,14 @@
 # SurfFlow — Privacy Policy
 
-Updated 2 December 2026. This notice accompanies the GitHub release.
+Updated 12 December 2026. This notice accompanies the GitHub release.
 
 SurfFlow routes selected website domains through a proxy server chosen by the user. It does not include analytics, advertising, telemetry or a developer-operated data collection endpoint.
 
 ## Data processed on your device
 
 The extension stores your selected domains, saved proxy profiles and which one is active, enable and automatic-detection preferences, language, toolbar display preference, routing status, and the latest connection-test result in the browser's local extension storage. Each profile includes the proxy type, address and port, an optional name, and optional HTTP/HTTPS credentials. The latest test result contains its time, server endpoint, duration, country code when available, whether entered credentials went unverified, and any error.
+
+If the routing status cannot be saved locally, SurfFlow keeps a temporary copy of the status in browser session storage until the next successful status update or the end of the session.
 
 Proxy passwords are stored locally and are not encrypted by SurfFlow. They are used only to answer authentication challenges from the configured HTTP/HTTPS proxy endpoint. Access to the browser profile or device may expose local settings. SurfFlow does not synchronize settings through Chrome Sync.
 
@@ -18,7 +20,7 @@ The extension reads the active tab URL to display its domain and optionally relo
 
 Websites you select are contacted through your configured proxy; the proxy provider receives traffic and connection metadata according to the protocols in use. Other websites use the routing described in the extension documentation. Their handling of data is governed by those services' policies.
 
-When you press Test or Test Connection, SurfFlow checks that the entered settings match the active profile and that the current browser policy routes cloudflare.com through it. Only then does it request https://cloudflare.com/cdn-cgi/trace. Cloudflare receives the exit IP and normal request metadata. The extension stores the country code when available and discards the response IP. Testing does not modify browser proxy settings.
+When you press Test or Test Connection, SurfFlow requests https://cloudflare.com/cdn-cgi/trace through the proxy being tested. If the active browser policy does not already route cloudflare.com through that exact proxy, SurfFlow installs a temporary PAC script for cloudflare.com only (preserving any active routes for your other sites) and restores the previous proxy settings immediately after the check finishes or fails. Unsaved test credentials are used only for the extension's own diagnostic request. Cloudflare receives the exit IP and normal request metadata. The extension stores the country code when available and discards the response IP.
 
 ## Exports and imports
 

@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const Core = require('../common.js');
+const Core = require('../src/shared/common.js');
 function event() {
   const listeners = [];
   return { listeners, addListener(fn) { listeners.push(fn); }, emit(...args) { return listeners.map(fn => fn(...args)); } };
@@ -59,7 +59,7 @@ async function createHarness(initial = {}, options = {}) {
     cb(); proxyChanged.emit(effective);
   };
   const context = vm.createContext({ chrome, console, URL, AbortController, TextEncoder, setTimeout, clearTimeout, structuredClone, crypto: require('node:crypto').webcrypto, fetch: (url, options) => url === chrome.runtime.getURL('public_suffix_list.dat') ? Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '../public_suffix_list.dat'), 'utf8') }) : control.fetch(url, options) });
-  context.importScripts = (...names) => { for (const name of names) { if(!['common.js','toolbar.js'].includes(name)) throw new Error('Unexpected import'); vm.runInContext(fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), context); } };
+  context.importScripts = (...names) => { for (const name of names) { if(!require('../scripts/package-release.cjs').FILES.includes(name) || !name.startsWith('src/')) throw new Error('Unexpected import'); vm.runInContext(fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), context); } };
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../background.js'), 'utf8'), context);
   await settle();
   const message = (payload, sender = { id: chrome.runtime.id }) => new Promise(resolve => {

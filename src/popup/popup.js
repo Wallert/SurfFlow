@@ -6,10 +6,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const autoDetectToggle = document.getElementById("auto-detect-toggle");
   const statusBar = document.getElementById("status-bar");
   const statusText = document.getElementById("status-text");
-  
+
   const currentDomainText = document.getElementById("current-domain");
   const btnUnlockCurrent = document.getElementById("btn-unlock-current");
-  
+
   const sitesList = document.getElementById("sites-list");
   const sitesScroller = sitesList.parentElement;
   const rowsPerPage = 40;
@@ -17,11 +17,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const emptyState = document.getElementById("empty-state");
   const sitesCount = document.getElementById("sites-count");
   const searchInput = document.getElementById("search-input");
-  
+
   const manualInput = document.getElementById("manual-domain-input");
   const btnManualAdd = document.getElementById("btn-manual-add");
   const btnClearAll = document.getElementById("btn-clear-all");
-  
+
   const btnOpenOptions = document.getElementById("btn-open-options");
   const proxyPicker = document.getElementById("proxy-picker");
   const proxyTrigger = document.getElementById("proxy-picker-trigger");
@@ -38,90 +38,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Popup Alert Toast System
   const popupAlert = document.getElementById("popup-alert");
   let activeAlertTimeout = null, activeAlert = null, alertFocus = null;
-
-  // i18n Translations Dictionary
-  const TRANSLATIONS = {
-    "uk": {
-      "status-loading": "Завантаження системи...",
-      "status-active": "Маршрути через проксі активні",
-      "status-inactive": "Вимкнено: системні налаштування",
-      "current-node": "Поточний сайт:",
-      "setup-proxy": "Налаштувати проксі",
-      "empty-unconfigured": "Спершу налаштуйте проксі, потім додайте потрібні сайти.",
-      "dismiss-message": "Закрити повідомлення",
-      "retrieving": "отримання...",
-      "unlock-site": "Додати сайт до списку",
-      "already-unlocked": "Сайт уже є у правилах",
-      "invalid-url": "Недійсний URL вкладки",
-      "chrome-internal": "Службова сторінка браузера",
-      "retrieval-error": "Помилка отримання домену",
-      "auto-detect-title": "Авто-визначення",
-      "auto-detect-desc": "Маршрутизувати при збої завантаження",
-      "unlocked-sites-title": "Сайти через проксі",
-      "clear-all": "Очистити все",
-      "clear-all-confirm": "Дійсно видалити?",
-      "search-placeholder": "Швидкий пошук сайту...",
-      "loading": "Завантаження...",
-      "empty-state-text": "Список порожній. Додайте домен або ввімкніть авто-визначення помилок.",
-      "manual-placeholder": "Домен, напр. site.com",
-      "add": "Додати",
-      "settings": "Налаштування",
-      "alert-removed": "Домен \"{domain}\" видалено",
-      "alert-added": "Домен \"{domain}\" додано!",
-      "alert-invalid-domain": "Введіть коректний домен (наприклад: site.com)",
-      "direct-only": "Браузер відкриває цю адресу напряму",
-      "alert-all-cleared": "Всі сайти видалено зі списку",
-      "status-empty": "Увімкнено: додайте домени",
-      "status-error": "Помилка застосування проксі",
-      "status-pending": "Застосування налаштувань...",
-      "no-results": "За цим запитом сайтів немає.",
-      "saved-proxies": "Збережені проксі",
-      "choose-proxy": "Вибрати проксі",
-      "add-proxy": "Додати проксі",
-      "proxies-unavailable": "Проксі недоступні",
-      "remove-site": "Видалити {domain}"
-    },
-    "en": {
-      "status-loading": "System loading...",
-      "status-active": "Proxy routes are active",
-      "status-inactive": "Disabled: system settings",
-      "current-node": "Current site:",
-      "setup-proxy": "Configure proxy",
-      "empty-unconfigured": "First configure a proxy, then add the websites you need.",
-      "dismiss-message": "Dismiss message",
-      "retrieving": "retrieving...",
-      "unlock-site": "Add site to the list",
-      "already-unlocked": "Site already covered",
-      "invalid-url": "Invalid tab URL",
-      "chrome-internal": "Browser internal page",
-      "retrieval-error": "Domain retrieval error",
-      "auto-detect-title": "Auto-Detect",
-      "auto-detect-desc": "Route through proxy on loading failure",
-      "unlocked-sites-title": "Sites through proxy",
-      "clear-all": "Clear all",
-      "clear-all-confirm": "Really delete?",
-      "search-placeholder": "Quick search for a site...",
-      "loading": "Loading...",
-      "empty-state-text": "No domains yet. Add one or enable connection error detection.",
-      "manual-placeholder": "Domain, e.g. site.com",
-      "add": "Add",
-      "settings": "Settings",
-      "alert-removed": "Domain \"{domain}\" removed",
-      "alert-added": "Domain \"{domain}\" added!",
-      "alert-invalid-domain": "Enter a valid domain (e.g.: site.com)",
-      "direct-only": "The browser connects directly to this address",
-      "alert-all-cleared": "All sites removed from the list",
-      "status-empty": "Enabled: add domains",
-      "status-error": "Proxy application failed",
-      "status-pending": "Applying settings...",
-      "no-results": "No sites match this search.",
-      "saved-proxies": "Saved proxies",
-      "choose-proxy": "Choose proxy",
-      "add-proxy": "Add proxy",
-      "proxies-unavailable": "Proxies unavailable",
-      "remove-site": "Remove {domain}"
-    }
-  };
 
   const Core = SurfFlowCore;
   let data = {}, mutationBusy = false, autoDetectBusy = false, clearTimer, dataLoaded = false, loadFailed = false;
@@ -233,10 +149,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const t = TRANSLATIONS[currentLanguage];
     globalToggle.checked = !!data.proxyEnabled;
     autoDetectToggle.checked = !!data.autoDetect;
-    const state = dataLoaded ? Core.routingState(data.proxyEnabled, data.proxyStatus) : (loadFailed ? "error" : "pending");
+    const state = dataLoaded ? Core.routingState(data.proxyEnabled, data.routingStatusFallback ?? data.proxyStatus) : (loadFailed ? "error" : "pending");
     statusBar.className = "status-bar " + (state === "active" ? "active" : state === "error" ? "error" : "inactive");
     statusText.textContent = !dataLoaded && !loadFailed ? t["status-loading"] : t["status-" + (state === "disabled" ? "inactive" : state)] || t["status-pending"];
-    statusBar.title = data.proxyStatus?.error || "";
+    statusBar.title = (data.routingStatusFallback ?? data.proxyStatus)?.error || "";
     renderProxyPicker(t);
     sitesCount.textContent = allSites.length;
     const query = searchInput.value.trim().toLowerCase();
@@ -322,6 +238,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   async function refreshData() {
     data = await chrome.storage.local.get(["proxyEnabled", "autoDetect", "proxySites", ...Core.PROXY_PROFILE_KEYS, "proxyStatus", "language"]);
+    const session = await chrome.storage.session.get("routingStatusFallback");
+    data.routingStatusFallback = session.routingStatusFallback;
     dataLoaded = true; loadFailed = false;
     allSites = Array.isArray(data.proxySites) ? data.proxySites : [];
     render();
@@ -334,7 +252,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       await refreshData();
       if (success) showPopupAlert(success);
       else if (activeAlert && !activeAlert.fieldError) hideAlert();
-      if (reloadTab && Core.routingState(data.proxyEnabled, data.proxyStatus) === "active") {
+      if (reloadTab && Core.routingState(data.proxyEnabled, data.routingStatusFallback ?? data.proxyStatus) === "active") {
         const tab = await chrome.tabs.get(reloadTab.id);
         if (tab.url === reloadTab.url) await chrome.tabs.reload(reloadTab.id);
       }
@@ -423,6 +341,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (error) { showError(error); }
   });
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "session" && changes.routingStatusFallback) {
+      data.routingStatusFallback = changes.routingStatusFallback.newValue;
+      render();
+      return;
+    }
     if (area !== "local") return;
     for (const [key, change] of Object.entries(changes)) data[key] = change.newValue;
     if (changes.proxySites) allSites = Array.isArray(data.proxySites) ? data.proxySites : [];

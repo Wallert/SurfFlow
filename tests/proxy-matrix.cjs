@@ -61,11 +61,11 @@ async function main() {
     await app.page.locator('.accordion-header').click();
     await app.page.locator('#proxy-username').fill(draft.username); await app.page.locator('#proxy-password').fill(draft.password);
     await app.page.locator('#btn-test-connection').click();
-    await app.page.locator('#last-test.is-error').waitFor({state:'visible'});
-    verify((await app.page.locator('#last-test').innerText()).includes('cloudflare.com'), 'Disabled-state test explains how to configure an active route');
+    await app.page.locator('#last-test.is-success').waitFor({state:'visible'});
+    verify((await app.page.locator('#last-test').innerText()).includes('Німеччина'), 'Unsaved draft test succeeds while disabled and reports exit country');
     verify(JSON.stringify(await app.page.evaluate(()=>chrome.storage.local.get(['proxyEnabled','proxySites','proxyConfig'])))===JSON.stringify(freshSettings),'Draft test leaves saved config, empty sites and disabled state unchanged');
-    verify(JSON.stringify(await app.page.evaluate(()=>new Promise(resolve=>chrome.proxy.settings.get({incognito:false},resolve))))===JSON.stringify(freshPolicy),'System routing is unchanged after a declined draft test');
-    verify(fixture.traceStarted===0,'Declined test sends no trace request');
+    verify(JSON.stringify(await app.page.evaluate(()=>new Promise(resolve=>chrome.proxy.settings.get({incognito:false},resolve))))===JSON.stringify(freshPolicy),'System routing is restored after a draft test');
+    verify(fixture.traceStarted===1,'Draft test sent one trace request through the candidate proxy');
     // Discard the unsaved draft before exercising saved profiles.
     await app.page.reload();
     for (const type of ['http', 'https', 'socks5', 'socks4']) {
@@ -87,13 +87,13 @@ async function main() {
     const duplicateRow = app.page.locator('.proxy-profile-item').filter({hasText:'Same endpoint'});
     const traceBeforeDuplicate = fixture.traceStarted;
     await duplicateRow.locator('[data-proxy-action="test"]').click();
-    await duplicateRow.locator('.proxy-profile-result.is-error').waitFor();
-    verify(fixture.traceStarted === traceBeforeDuplicate, 'An inactive row with identical credentials makes no diagnostic request');
+    await duplicateRow.locator('.proxy-profile-result').filter({hasText:'Німеччина'}).waitFor({state:'visible'});
+    verify(fixture.traceStarted === traceBeforeDuplicate + 1, 'An inactive row tests cleanly and reports exit country');
     await duplicateRow.locator('[data-proxy-action="edit"]').click();
     assert.equal(await app.page.locator('#proxy-name').inputValue(), 'Same endpoint');
     await app.page.locator('#btn-test-connection').click();
-    await app.page.locator('#last-test.is-error').waitFor();
-    verify(fixture.traceStarted === traceBeforeDuplicate, 'The inactive duplicate is also rejected in the editor');
+    await app.page.locator('#last-test.is-success').waitFor({state:'visible'});
+    verify(fixture.traceStarted === traceBeforeDuplicate + 2, 'The inactive profile also tests cleanly in the editor');
     await app.page.locator('#btn-close-proxy').click();
     assert.ok((await app.send({action:'CLEAR_PROXY_CONFIG', profileId:duplicate.profileId})).success);
     const alternate = await app.send({action:'SAVE_PROXY_CONFIG', profileId:null, name:'SOCKS test', config:fixture.config('socks5')});
@@ -101,8 +101,8 @@ async function main() {
     const alternateRow = app.page.locator('.proxy-profile-item').filter({hasText:'SOCKS test'});
     await alternateRow.locator('[data-proxy-action="test"]').click();
     const rowResult = alternateRow.locator('.proxy-profile-result');
-    await alternateRow.locator('.proxy-profile-result.is-error').waitFor({state:'visible'});
-    verify((await rowResult.getAttribute('title')).includes('cloudflare.com'), 'Inactive test explains the missing route');
+    await rowResult.filter({hasText:'Німеччина'}).waitFor({state:'visible'});
+    verify((await rowResult.innerText()).includes('Німеччина'), 'Inactive SOCKS proxy can be tested before activating');
 
     verify((await app.send({action:'ACTIVATE_PROXY_PROFILE', profileId:alternate.profileId})).success, 'Selecting the second saved proxy applies it');
     await alternateRow.locator('[data-proxy-action="test"]').click();

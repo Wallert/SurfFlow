@@ -99,6 +99,24 @@ function FindProxyForURL(url, host) {
   }
 }`;
   }
+  function buildDiagnosticPACScript(candidate, activeSites = [], activeConfig = null) {
+    const testRoute = buildProxyString(candidate);
+    const list = normalizeSites(activeSites);
+    const activeRoute = list.length && activeConfig ? buildProxyString(activeConfig) : "DIRECT";
+    const index = Object.fromEntries(list.map(site => [site, 1]));
+    return `// SurfFlow diagnostic PAC v1
+var sites = ${JSON.stringify(index)};
+function FindProxyForURL(url, host) {
+  host = host.toLowerCase().replace(/\\.$/, "");
+  if (host === "cloudflare.com") return ${JSON.stringify(testRoute)};
+  for (;;) {
+    if (Object.prototype.hasOwnProperty.call(sites, host)) return ${JSON.stringify(activeRoute)};
+    var dot = host.indexOf(".");
+    if (dot === -1) return "DIRECT";
+    host = host.slice(dot + 1);
+  }
+}`;
+  }
   function parseProxyString(value) {
     let text = String(value).trim(), type;
     if (/[\r\n]/.test(text)) return null;
@@ -197,7 +215,7 @@ function FindProxyForURL(url, host) {
     if (!enabled) return "disabled";
     return status?.state || "pending";
   }
-  const api = { normalizeDomain, isValidDomain, isDirectOnlyHost, normalizeSites, parseSiteList, normalizeProxyHost, validateProxyConfig, buildProxyString, matchesSite, buildPACScript, parseProxyString, PROXY_PROFILE_KEYS, normalizeProxyName, proxyProfileState, createBackup, parseBackup, routingState };
+  const api = { normalizeDomain, isValidDomain, isDirectOnlyHost, normalizeSites, parseSiteList, normalizeProxyHost, validateProxyConfig, buildProxyString, matchesSite, buildPACScript, buildDiagnosticPACScript, parseProxyString, PROXY_PROFILE_KEYS, normalizeProxyName, proxyProfileState, createBackup, parseBackup, routingState };
   root.SurfFlowCore = Object.freeze(api);
   if (typeof module !== "undefined") module.exports = api;
 })(globalThis);

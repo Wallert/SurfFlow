@@ -1,6 +1,6 @@
 {
   "name": "surfflow",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "private": true,
   "description": "Regression checks for the unpacked SurfFlow extension",
   "scripts": {
@@ -8,6 +8,7 @@
     "check": "node scripts/check.cjs",
     "test:ui": "node tests/browser-smoke.cjs",
     "test:extension": "node tests/extension-smoke.cjs",
+    "test:toolbar": "node tests/toolbar-smoke.cjs",
     "test:matrix": "node tests/proxy-matrix.cjs",
     "release": "npm run check && node scripts/package-release.cjs"
   }

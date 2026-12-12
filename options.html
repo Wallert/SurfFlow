@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Налаштування SurfFlow</title>
-  <link rel="stylesheet" href="fonts.css">
-  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="src/options/options.css">
 </head>
 <body>
   <div class="options-container">
@@ -34,7 +34,7 @@
       
       <div class="sidebar-footer">
         <button class="lang-btn" id="lang-toggle-options" title="Change language" aria-label="Змінити мову / Change language">UA / EN</button>
-        <p>SurfFlow 1.0.12</p>
+        <p id="extension-version">SurfFlow</p>
         <p class="copyright" data-i18n="copyright">© 2026 Всі права захищено</p>
       </div>
     </aside>
@@ -311,7 +311,9 @@
     <button type="button" class="alert-dismiss" id="dismiss-options-alert" aria-label="Закрити повідомлення">×</button>
   </div>
 
-  <script src="common.js"></script>
-  <script src="options.js"></script>
+  <script src="src/shared/common.js"></script>
+  <script src="src/options/strings.js"></script>
+  <script src="src/options/sites.js"></script>
+  <script src="src/options/options.js"></script>
 </body>
 </html>

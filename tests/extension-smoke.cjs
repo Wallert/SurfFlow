@@ -86,6 +86,38 @@ async function main() {
     const after = await worker.evaluate(() => new Promise(resolve => chrome.proxy.settings.get({ incognito:false }, resolve)));
     verify(JSON.stringify(after.value) === JSON.stringify(before.value), 'Disabling restores underlying browser policy');
     verify(after.levelOfControl !== 'controlled_by_this_extension', 'SurfFlow releases its override');
+    verify(await page.locator('#extension-version').textContent() === 'SurfFlow ' + await worker.evaluate(() => chrome.runtime.getManifest().version),
+      'Settings show the installed manifest version');
+
+    // Fill the disposable test profile to the exact local quota. Adding a site fits,
+    // but rewriting "empty" as "active" needs one more byte.
+    await send({ action:'REPLACE_SITES', sites:[] });
+    await send({ action:'SET_PROXY_ENABLED', enabled:true });
+    const domain = 'quota.test';
+    await page.evaluate(async domain => {
+      const local = chrome.storage.local;
+      const room = local.QUOTA_BYTES - await local.getBytesInUse(null);
+      const growth = JSON.stringify([domain]).length - JSON.stringify([]).length;
+      await local.set({padding:'x'.repeat(room - growth - 'padding'.length - 2)});
+    }, domain);
+    try {
+      verify((await send({action:'ADD_SITE',domain})).success, 'Adding the last site fits the real browser quota');
+      const status = await page.evaluate(async () => ({
+        session: (await chrome.storage.session.get('routingStatusFallback')).routingStatusFallback,
+        badge: await chrome.action.getBadgeText({}),
+        route: await new Promise(resolve => chrome.proxy.settings.get({incognito:false},resolve))
+      }));
+      verify(status.session?.state === 'active' && status.badge === '1' &&
+        status.route.value.pacScript?.data.includes(domain), 'Full storage preserves the verified active route and toolbar count');
+      const popup = await context.newPage();
+      await popup.goto(new URL('popup.html', page.url()).href);
+      await popup.locator('.status-bar.active').waitFor();
+      verify(await popup.locator('.status-bar.active').isVisible(), 'A fresh popup reads the active status from session storage');
+      await popup.close();
+    } finally {
+      await page.evaluate(() => chrome.storage.local.remove('padding'));
+      await send({action:'SET_PROXY_ENABLED',enabled:false});
+    }
     verify(errors.length === 0, 'No real extension runtime errors');
     const result = {version:await worker.evaluate(() => chrome.runtime.getManifest().version),checks,passed:checks,authenticatedRequests:requests.filter(req=>req.authenticated).length,errors};
     if (process.env.INTEGRATION_REPORT) fs.writeFileSync(process.env.INTEGRATION_REPORT, JSON.stringify(result,null,2)+'\n');
