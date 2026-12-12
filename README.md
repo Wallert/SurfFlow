@@ -1,12 +1,12 @@
 # SurfFlow — Per-site proxy routing
 
 [![Build status](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Wallert/SurfFlow/actions/workflows/checks.yml)
-[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-007ec6)](docs/CHANGELOG.md)
+[![Version 1.1.1](https://img.shields.io/badge/version-1.1.1-007ec6)](docs/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-805ad5)](LICENSE)
 
 Choose which sites use your proxy. Add `example.com` once to cover the domain and all its subdomains. Other sites connect directly.
 
-[![Download ZIP](https://img.shields.io/badge/Download_ZIP-087f68?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) &nbsp; **[Installation guide](#install)** · [Privacy](release/PRIVACY.md)
+[![Download ZIP](https://img.shields.io/badge/Download_ZIP-087f68?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Wallert/SurfFlow/releases/download/v1.1.1/surfflow-1.1.1.zip) &nbsp; **[Installation guide](#install)** · [Privacy](release/PRIVACY.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/proxies-dark.png">
@@ -25,9 +25,9 @@ Choose which sites use your proxy. Add `example.com` once to cover the domain an
 <a id="install"></a>
 ## 🚀 Getting started
 
-SurfFlow works in Chrome and Edge. Bring your own **HTTP, HTTPS, SOCKS4 or SOCKS5** proxy. HTTP and HTTPS profiles support a username and password.
+Bring your own **HTTP, HTTPS, SOCKS4 or SOCKS5** proxy. HTTP and HTTPS profiles support a username and password.
 
-1. [Download the ZIP](https://github.com/Wallert/SurfFlow/archive/refs/heads/main.zip) and extract it to a folder you plan to keep.
+1. [Download the ZIP](https://github.com/Wallert/SurfFlow/releases/download/v1.1.1/surfflow-1.1.1.zip) and extract it to a folder you plan to keep.
 2. Open `chrome://extensions` or `edge://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`.
 4. Open SurfFlow settings. If the interface is in Ukrainian, click **UA** to switch to English.
@@ -56,12 +56,10 @@ HTML · CSS · JavaScript · Manifest V3 · [Fredoka and Nunito](fonts/README.md
 
 ## 📚 Documentation
 
-[Privacy](release/PRIVACY.md) · [Release notes](release/GITHUB_RELEASE.md)
-
-Available in Ukrainian — [User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md)
+[User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [Testing](docs/TESTING.md) · [Changelog](docs/CHANGELOG.md) · [Releases](https://github.com/Wallert/SurfFlow/releases)
 
 ## 📜 License
 
-SurfFlow code is available under the [MIT License](LICENSE) © 2026 Vitalii (Wallert).
+SurfFlow code is available under the [MIT License](LICENSE) © 2026 Wallert.
 
 The bundled [Fredoka](fonts/Fredoka-OFL.txt) and [Nunito](fonts/Nunito-OFL.txt) fonts retain their SIL Open Font Licenses. The [Public Suffix List](public_suffix_list.dat) is distributed under [MPL 2.0](https://mozilla.org/MPL/2.0/).

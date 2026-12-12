@@ -1,19 +1,14 @@
-# Release images for SurfFlow 1.0.9
+# SurfFlow release images
 
-Prepared 5 October 2026. These files are excluded from the extension ZIP.
+These images use demonstration data from an isolated test profile. The extension ZIP excludes them. The [128 px icon](../../icons/icon128.png) is shared with the extension.
 
-- `icon-128.png`: the existing extension icon, copied without changes, 128 × 128.
-- `promo-440x280.png`: 440 × 280 promotional image using the existing logo, type and palette.
-- `01-proxy-en-1280x800.png`: real extension settings and a successful local-fixture diagnostic.
-- `02-sites-en-1280x800.png`: real site-list interface with demonstration domains.
-- `03-backup-en-1280x800.png`: real backup preview; importing this example has not been applied.
+| Image | Contents |
+| --- | --- |
+| [Promotion](promo-440x280.png) | 440 × 280 graphic with the SurfFlow logo |
+| [Proxy profiles](01-proxy-en-1280x800.png) | Editor and a successful connection test against a local server |
+| [Site list](02-sites-en-1280x800.png) | Example domains and export options |
+| [Backup](03-backup-en-1280x800.png) | Preview of a sample JSON backup before applying it |
 
-Screenshots use a separate Chrome profile and local test data. The displayed server is an ephemeral loopback fixture, not a supplied proxy service. The backup example shows a conventional Tor Browser endpoint; it is demonstration data, not evidence of a tested Tor connection. No user profile or real credentials appear.
+Run `node scripts/capture-store.cjs` with Playwright, OpenSSL and a supported test browser to refresh the images. See the [testing guide](../../docs/TESTING.md) for environment variables. Temporary layout checks go to `test-results/store/` by default.
 
-Regenerate with Playwright, OpenSSL and a supported test browser:
-
-```powershell
-node scripts/capture-store.cjs
-```
-
-`EXTENSION_BROWSER`, `OPENSSL_PATH` and optional `SCREENSHOT_DIR` work as documented in the [testing guide](../../docs/TESTING.md).
+The proxy port is temporary. The example backup uses a local endpoint for demonstration. No external Tor connection is tested.

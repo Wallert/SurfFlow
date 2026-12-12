@@ -9,7 +9,7 @@ const { launchExtension } = require('../tests/browser-extension.cjs');
 async function main() {
   const root = path.resolve(__dirname, '..');
   const assets = path.join(root, 'release', 'assets');
-  const qa = path.resolve(process.env.SCREENSHOT_DIR || path.join(root, 'release', 'validation', 'ui'));
+  const qa = path.resolve(process.env.SCREENSHOT_DIR || path.join(root, 'test-results', 'store'));
   fs.mkdirSync(assets, { recursive: true }); fs.mkdirSync(qa, { recursive: true });
   const fixture = await createFixtures();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'surfflow-capture-'));
@@ -84,7 +84,6 @@ async function main() {
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: path.join(assets, 'promo-440x280.png') });
     } finally { await browser.close(); }
-    fs.copyFileSync(path.join(root, 'icons', 'icon128.png'), path.join(assets, 'icon-128.png'));
     const result = { version: JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'))).version, errors, fonts, normalMotion, reducedMotion: 'suppressed', screenshots: 5, horizontalOverflow: false };
     if (process.env.VISUAL_REPORT) fs.writeFileSync(process.env.VISUAL_REPORT, JSON.stringify(result, null, 2) + '\n');
     console.log(JSON.stringify(result, null, 2));

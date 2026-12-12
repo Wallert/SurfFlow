@@ -5,10 +5,11 @@ const path=require('node:path');
 const os=require('node:os');
 const {FILES,buildPackage}=require('../scripts/package-release.cjs');
 const root=path.resolve(__dirname,'..');
-test('Visual reports omit local filesystem locations', () => {
+test('Validation reports omit local filesystem locations', () => {
   const directory = path.join(root, 'release', 'validation');
-  for (const file of fs.readdirSync(directory).filter(name => /^visual-.*\.json$/.test(name))) {
+  for (const file of fs.readdirSync(directory).filter(name => name.endsWith('.json'))) {
     const report = JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8'));
+    assert.doesNotMatch(JSON.stringify(report), /[a-z]:[\\/]+Users[\\/]|\/(?:Users|home)\//i, file);
     assert.ok(!Object.hasOwn(report, 'assets') && !Object.hasOwn(report, 'qa'), file);
   }
 });

@@ -1,23 +1,23 @@
-# Як перевіряти SurfFlow
+# Testing SurfFlow
 
-[← Розробка](DEVELOPMENT.md) · [Підготовка релізу](../release/RELEASE_CHECKLIST.md)
+[Development](DEVELOPMENT.md) · [Release checklist](../release/RELEASE_CHECKLIST.md)
 
-## Базові перевірки
+## Local checks
 
-З кореня проєкту виконайте `node scripts/check.cjs` або `npm run check`. Достатньо Node.js 22 або 24. Скрипт перевірить синтаксис, запустить файли `tests/*.test.cjs` і завершиться з помилкою, якщо хоча б один тест не пройшов.
+From the repository root, run `npm run check` or `node scripts/check.cjs` with Node.js 22 or 24. The script checks syntax and runs every `tests/*.test.cjs` file. A failed check returns a nonzero exit code.
 
-## Браузерні перевірки
+## Browser checks
 
-Потрібні Playwright і тестовий браузер. Якщо Playwright ще не встановлено, для локального запуску можна виконати `npm install --no-save --package-lock=false playwright` та `npx playwright install chromium`. Для перевірки всіх протоколів потрібен також OpenSSL.
+Install Playwright and a test browser if needed. For a local setup, run `npm install --no-save --package-lock=false playwright` followed by `npx playwright install chromium`. The protocol tests also need OpenSSL.
 
-| Команда | Що перевіряє |
+| Command | Coverage |
 | --- | --- |
-| `npm run test:ui` | Сторінки інтерфейсу в браузері з імітацією Chrome API, зокрема помилки читання після збереження |
-| `npm run test:extension` | Реальне розширення, проксі на локальній машині, збереження даних і ліміт сховища |
-| `npm run test:toolbar` | Кількість сайтів, значок стану й поведінку при зміні керування проксі |
-| `npm run test:matrix` | HTTP, HTTPS, SOCKS4, SOCKS5, перезапуск фонового процесу та відновлення правил |
+| `npm run test:ui` | Popup and settings with a simulated browser API, including failed reads after successful writes, theme changes and long proxy lists |
+| `npm run test:extension` | Unpacked extension, local proxy, saved profiles, shared theme preference and the browser storage quota |
+| `npm run test:toolbar` | Site counts, status indicators and changes in proxy control |
+| `npm run test:matrix` | HTTP, HTTPS, SOCKS4, SOCKS5, worker restarts and restoration of routing rules |
 
-Щоб перевірити встановлений Chrome у Windows, задайте шляхи в PowerShell. Для Edge замініть шлях до Chrome на шлях до `msedge.exe`.
+To run the checks with installed Chrome on Windows, use PowerShell. To repeat them in Edge, set both browser paths to the location of `msedge.exe`.
 
 ```powershell
 $env:UI_BROWSER = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
@@ -30,6 +30,6 @@ node tests/toolbar-smoke.cjs
 node tests/proxy-matrix.cjs
 ```
 
-`EXTENSION_ROOT` задає папку розпакованого ZIP для трьох тестів реального розширення. Без цієї змінної завантажується корінь проєкту. Тест інтерфейсу завжди читає робочі файли. Для додаткових знімків інтерфейсу створіть папку й задайте її шлях у `SCREENSHOT_DIR`.
+Set `EXTENSION_ROOT` to the extracted release folder for the three real extension tests. It defaults to the repository root. The simulated UI test always uses the working tree. For extra screenshots, create a directory and set `SCREENSHOT_DIR` to its path.
 
-Браузерні тести використовують окремі тимчасові профілі. Тест ліміту заповнює сховище лише в такому профілі. Локальні сервери перевіряють роботу протоколів. Для перевірки конкретного зовнішнього сервера скористайтеся кнопкою **Тестувати** в налаштуваннях SurfFlow.
+Browser checks use isolated temporary profiles. The quota test fills storage in its disposable profile. Local servers exercise the protocols. Check your own external provider separately using **Test** in the settings page.

@@ -1,13 +1,17 @@
-# SurfFlow for Chrome and Edge
+# SurfFlow 1.1.1
 
-Download the versioned SurfFlow ZIP and its matching SHA-256 file from the release assets. Extract the ZIP to a permanent folder, enable Developer mode in the extensions page, select **Load unpacked**, then choose the folder containing `manifest.json`.
+Choose the sites that use your proxy, switch profiles from the toolbar and keep other connections direct.
 
-To update, extract the new version into the same folder and select that folder again through **Load unpacked**. This keeps its local extension ID and settings. Source archives generated automatically by GitHub also include the development files.
+## What changed
 
-SurfFlow routes selected sites through your HTTP, HTTPS, SOCKS4 or SOCKS5 proxy. Supply your own server. HTTP and HTTPS proxies support optional credentials. The popup and settings support English and Ukrainian.
+- The license, settings and screenshots now credit Wallert.
+- The user guide, development notes, changelog and release instructions are available in English. The interface supports English and Ukrainian.
+- The README links directly to the packaged ZIP. The release includes the file inventory and a SHA-256 checksum.
 
-Use the moon or sun button next to the language selector to switch between light and dark themes. The popup and settings share your choice.
+## Install or update
 
-SurfFlow code is distributed under the [MIT License](../LICENSE). The bundled fonts and Public Suffix List retain their own licenses.
+Download **surfflow-1.1.1.zip** from the release assets and extract it to a permanent folder. Enable **Developer mode** on the browser’s extensions page, click **Load unpacked** and choose the folder that contains `manifest.json`. Use your own HTTP, HTTPS, SOCKS4 or SOCKS5 server.
 
-See the [README](../README.md) for setup and the [privacy notice](PRIVACY.md) for data handling.
+To update, back up your profiles and domains, extract the files into the same folder and reload the extension. The automatically generated source archives include development files.
+
+[User guide](https://github.com/Wallert/SurfFlow/blob/v1.1.1/docs/USER_GUIDE.md) · [Privacy](https://github.com/Wallert/SurfFlow/blob/v1.1.1/release/PRIVACY.md) · [Validation report](https://github.com/Wallert/SurfFlow/blob/v1.1.1/release/validation/1.1.1.json) · [MIT License](https://github.com/Wallert/SurfFlow/blob/v1.1.1/LICENSE)

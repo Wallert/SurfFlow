@@ -1,59 +1,59 @@
-# Як користуватися SurfFlow
+# SurfFlow user guide
 
-[← До README](../README.md) · [Встановлення](../README.md#install) · [Приватність](../release/PRIVACY.md)
+[Overview](../README.md) · [Installation](../README.md#install) · [Privacy](../release/PRIVACY.md)
 
-## Перший профіль
+## Set up your first proxy
 
-Відкрийте налаштування розширення й виберіть **Проксі-сервери → Додати проксі**. Введіть адресу й порт або вставте рядок сервера в поле адреси. Кнопка **Вставити проксі** запитує дозвіл на читання буфера обміну. Через Ctrl+V можна вставити рядок вручну.
+You need a proxy server, its address and its port. Open **Settings** from the SurfFlow popup. If you see Ukrainian labels, click **UA** to switch to English.
 
-| Тип сервера | Авторизація у SurfFlow |
-| --- | --- |
-| HTTP або HTTPS | За потреби введіть логін і пароль |
-| SOCKS4 або SOCKS5 | Підключення без логіна й пароля |
+1. Go to **Proxy Servers → Add Proxy**.
+2. Choose a type and enter the address and port. You can paste a server address with Ctrl+V. The **Paste Proxy** button asks for permission to read your clipboard.
+3. Give the profile a short name, such as *Work*. For HTTP and HTTPS, enter a username and password if required. SOCKS4 and SOCKS5 profiles work without credentials.
+4. Click **Test Connection** to check the server before saving, then click **Add Proxy**.
+5. Find the profile in **Saved proxies**. If another profile is active, click **Make Active**.
 
-Список збережених проксі розміщено під формою. Натисніть **Редагувати** біля потрібного профілю, щоб перейти до його налаштувань. Кнопка **Закрити** поверне вас до цього рядка.
+![The proxy editor above three saved profiles](images/new-proxy-dark.png)
 
-Дайте кожному профілю коротку назву. Біля потрібного сервера натисніть **Зробити активним**. Перемикати профілі можна й у спливаючому вікні. Усі домени зі списку використовують один активний профіль.
+The active profile applies to every site on your list. Switch profiles from the popup without opening settings. To change a profile, click **Edit** in its row. **Close** returns you to the same row, even in a long list.
 
-![Налаштування профілів і перемикач теми у світлому оформленні](images/surfflow.png)
+## Choose sites
 
-## Тема й мова
-
-Натисніть місяць поруч із кнопкою мови, щоб увімкнути темну тему. Натисніть сонце, щоб повернути світлу. Вибір зберігається в цьому браузері й одразу застосовується у спливаючому вікні та налаштуваннях. За замовчуванням тема світла.
-
-Кнопка **UA** перемикає інтерфейс на англійську, а **EN** повертає українську.
-
-## Як додати сайти
-
-Для відкритої вкладки натисніть значок SurfFlow і виберіть **Додати сайт до списку**. Для кількох сайтів відкрийте **Список сайтів**, вставте по одному домену в рядок і натисніть **Оновити список**.
+Open a website and click **Add site to the list** in the popup. To add several sites, open **Site List**, enter one domain per line and click **Update List**. Turn on SurfFlow in the popup to apply your rules.
 
 ```text
 example.org
 docs.example.net
 ```
 
-Перше правило охоплює і `example.org`, і `news.example.org`. Друге стосується `docs.example.net` та його піддоменів. Сам `example.net` залишається поза цим правилом. Не додавайте протокол, шлях чи порт.
+The first rule covers both `example.org` and `news.example.org`. The second covers `docs.example.net` and its subdomains, leaving `example.net` outside that rule. Omit protocols, paths and ports.
 
-![Список доменів у SurfFlow, експорт у TXT та кнопки резервної копії](images/sites.png)
+![Site List with one domain per line and backup controls](images/sites.png)
 
-**Авто-визначення** додає домен до збереженого списку після певних помилок з’єднання, зокрема тайм-ауту або помилки DNS. Причиною може бути тимчасовий збій самого сайту. Вимкнення опції зупинить нові автоматичні додавання. Зайві записи можна видалити вручну.
+**Auto-Detect** starts enabled. When a page fails to load because of a DNS error, timeout or another supported connection error, SurfFlow may save the domain and retry it through the active proxy. A temporary outage can trigger this too. Turn off **Auto-Detect** in the popup to manage the list manually. Existing entries remain until you remove them.
 
-## Як перевірити з’єднання
+## Check your connection
 
-Натисніть **Тестувати** біля профілю або **Тестувати з'єднання** в редакторі. Для перевірки SurfFlow тимчасово спрямовує `cloudflare.com` через вибраний проксі. Інші правила продовжують діяти. Після тесту розширення відновлює попередню маршрутизацію.
+Click **Test** next to a saved profile or **Test Connection** in the editor. SurfFlow uses the selected server for a request to `cloudflare.com`, keeps the other site rules in place and restores the previous routing after the check. The result includes the exit country when available.
 
-Зелена крапка означає, що браузер застосував правила. Доступність сервера перевіряється окремо кнопкою тестування. Якщо бачите **!**, відкрийте вікно розширення й перегляньте повідомлення про помилку.
+In **Browser toolbar icon**, choose **Site count** or **Status only**. A mint dot means the browser has applied the rules. Use the connection test to check whether the server responds. If the icon shows **!**, open the popup to read the error.
 
-## Збереження та відновлення
+## Change the theme or language
 
-- **Експорт (.txt)** зберігає лише домени. Щоб повернути їх, вставте текст у список і натисніть **Оновити список**.
-- **Експорт (.json)** зберігає домени, профілі та вибір активного сервера без логінів і паролів.
-- **Імпорт (.json)** спочатку показує вміст копії. **Застосувати копію** замінює поточні профілі й список сайтів та вимикає SurfFlow. Перед заміною можна експортувати поточні дані.
+Click the moon next to the language button to switch to dark mode. Click the sun to return to light mode. The popup and settings share the same preference in this browser. Light mode is the default. Click **EN** for Ukrainian or **UA** for English.
 
-Якщо після збереження або відновлення з’явиться **Повторити завантаження налаштувань**, натисніть цю кнопку. Вона лише оновлює дані на екрані.
+## Back up and restore
 
-Паролі зберігаються локально у профілі браузера. SurfFlow самостійно їх не шифрує. Подробиці є в [описі обробки даних](../release/PRIVACY.md).
+| Action in Site List | What it does |
+| --- | --- |
+| **Export (.txt)** | Saves domains only. Paste the text back into the editor and click **Update List** to reuse it. |
+| **Export (.json)** | Saves profiles, domains and the active server selection. Usernames and passwords are excluded. |
+| **Import (.json)** | Displays a preview so you can review the replacement before applying it. |
+| **Apply backup** | Replaces the current profiles and site list and turns SurfFlow off. |
 
-## Оновлення розпакованого розширення
+Export the current settings before replacing them. After a restore, re-enter any required credentials, check the active profile and turn SurfFlow back on. If a save or restore succeeds but the page cannot refresh, **Retry loading settings** only reads the saved data.
 
-Спочатку зробіть резервну копію. Розпакуйте нову версію в ту саму папку, яку вже завантажено у браузер. На сторінці розширень натисніть кнопку перезавантаження SurfFlow. Перевірте номер версії внизу бічної панелі налаштувань і переконайтеся, що активний потрібний профіль.
+SurfFlow stores proxy passwords locally without its own encryption. See the [privacy notice](../release/PRIVACY.md) for details.
+
+## Update an unpacked installation
+
+Export a JSON backup, then download the [latest release](https://github.com/Wallert/SurfFlow/releases/latest). Extract the new files into the same folder you loaded previously. Reload SurfFlow on the browser’s extensions page. Check the version at the bottom of the settings sidebar, then confirm your active profile and site list.
